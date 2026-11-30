@@ -471,7 +471,7 @@ struct StealthSingleAppAdminView: View {
 
     @ViewBuilder
     private func installedSingleAppCard(_ app: LCAppModel) -> some View {
-        let iconImg = app.appInfo.icon(isDarkIcon: darkModeIcon) ?? UIImage(systemName: "app.fill")!
+        let iconImg = app.appInfo.iconIsDarkIcon(darkModeIcon) ?? UIImage(systemName: "app.fill")!
         HStack(spacing: 14) {
             Image(uiImage: iconImg)
                 .resizable()

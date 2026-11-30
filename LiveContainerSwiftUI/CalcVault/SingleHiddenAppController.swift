@@ -357,7 +357,7 @@ final class SingleHiddenAppController: ObservableObject, LCAppModelDelegate {
         let encoded = script?.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed).map { "&script-data=\($0)" } ?? ""
         if let bundleId = Bundle.main.bundleIdentifier,
            let url = URL(string: "stikjit://enable-jit?bundle-id=\(bundleId)&pid=\(pid)\(encoded)") {
-            UIApplication.shared.open(url)
+            await UIApplication.shared.open(url)
         }
     }
 
