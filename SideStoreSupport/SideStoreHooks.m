@@ -66,29 +66,29 @@ static id SSSceneObserver;
 
 @implementation NSBundle(SideStoreHooks)
 
-+ (NSString*)hook_appbundleIdentifier {
++ (NSString*)cvhook_appbundleIdentifier {
     return @"com.kdt.livecontainer";
 }
 
-+ (NSString*)hook_storeAppBundleIdentifier {
++ (NSString*)cvhook_storeAppBundleIdentifier {
     return @"com.kdt.livecontainer";
 }
 
-- (NSString*)hook_altstoreAppGroup {
+- (NSString*)cvhook_altstoreAppGroup {
     return LCSharedUtils.appGroupID;
 }
 
-+ (NSString*)hook_baseAltStoreAppGroupID {
++ (NSString*)cvhook_baseAltStoreAppGroupID {
     return @"group.com.SideStore.SideStore";
 }
 
-+ (NSBundle*)hook_activeBundle {
-    if (!NSUserDefaults.isLiveProcess) return NSUserDefaults.lcMainBundle;
++ (NSBundle*)cvhook_activeBundle {
+    if (!NSUserDefaults.cv_isLiveProcess) return NSUserDefaults.cv_lcMainBundle;
     
     static NSBundle* lcAppBundle = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        lcAppBundle = [NSBundle bundleWithURL: NSUserDefaults.lcMainBundle.bundleURL.URLByDeletingLastPathComponent.URLByDeletingLastPathComponent];
+        lcAppBundle = [NSBundle bundleWithURL: NSUserDefaults.cv_lcMainBundle.bundleURL.URLByDeletingLastPathComponent.URLByDeletingLastPathComponent];
     });
     return lcAppBundle;
 }
@@ -138,8 +138,8 @@ static void SSInstallVersionWindow(UIWindowScene *windowScene)
     
     
     NSString* LCVersion = [NSString stringWithFormat:@"%@-%@",
-                         NSUserDefaults.lcMainBundle.infoDictionary[@"CFBundleShortVersionString"],
-                         NSUserDefaults.lcMainBundle.infoDictionary[@"LCVersionInfo"]];
+                         NSUserDefaults.cv_lcMainBundle.infoDictionary[@"CFBundleShortVersionString"],
+                         NSUserDefaults.cv_lcMainBundle.infoDictionary[@"LCVersionInfo"]];
     
     NSString* SSVersion = [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
     
@@ -193,17 +193,17 @@ static void SSInstallVersionWindow(UIWindowScene *windowScene)
 
 void installSideStoreHooks(void) {
 
-    swizzleClassMethod(NSBundle.class, @selector(appbundleIdentifier), @selector(hook_appbundleIdentifier));
-    swizzleClassMethod(NSBundle.class, @selector(storeAppBundleIdentifier), @selector(hook_storeAppBundleIdentifier));
-    swizzle(NSBundle.class, @selector(altstoreAppGroup), @selector(hook_altstoreAppGroup));
-    swizzleClassMethod(NSBundle.class, @selector(activeBundle), @selector(hook_activeBundle));
-    swizzleClassMethod(NSBundle.class, @selector(baseAltStoreAppGroupID), @selector(hook_baseAltStoreAppGroupID));
+    swizzleClassMethod(NSBundle.class, @selector(appbundleIdentifier), @selector(cvhook_appbundleIdentifier));
+    swizzleClassMethod(NSBundle.class, @selector(storeAppBundleIdentifier), @selector(cvhook_storeAppBundleIdentifier));
+    swizzle(NSBundle.class, @selector(altstoreAppGroup), @selector(cvhook_altstoreAppGroup));
+    swizzleClassMethod(NSBundle.class, @selector(activeBundle), @selector(cvhook_activeBundle));
+    swizzleClassMethod(NSBundle.class, @selector(baseAltStoreAppGroupID), @selector(cvhook_baseAltStoreAppGroupID));
     
     // replace altStoreSourceURL
     Method altStoreSourceURLMethod = class_getClassMethod(PrivClass(Source), @selector(altStoreSourceURL));
     method_setImplementation(altStoreSourceURLMethod, (IMP)SideStoreSource_hook_altStoreSourceURL);
     
-    if (!NSUserDefaults.isLiveProcess) {
+    if (!NSUserDefaults.cv_isLiveProcess) {
         // add escape button
         Method viewDidLoadMethod = class_getInstanceMethod(PrivClass(MyAppsViewController), @selector(viewDidLoad));
         SideStoreMyAppsViewController_orig_viewDidload = (void (*)(UICollectionViewController *, SEL))method_getImplementation(viewDidLoadMethod);

@@ -61,11 +61,18 @@ struct IOS26CalculatorDecoyView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let horizontalPad: CGFloat = 16
-            let spacing: CGFloat = 13
+            // Adaptive keypad: fits from iPhone SE (320 pt) to iPad Pro 13" in any orientation.
+            let isPad = UIDevice.current.userInterfaceIdiom == .pad
+            let horizontalPad: CGFloat = max(12, min(40, geo.size.width * 0.04))
+            let spacing: CGFloat = max(8, min(20, geo.size.width * 0.033))
             let availableW = geo.size.width - horizontalPad * 2
-            let buttonSize = min(84, floor((availableW - spacing * 3) / 4))
+            let byWidth = floor((availableW - spacing * 3) / 4)
+            let reservedTop: CGFloat = 44 + 12 + max(70, geo.size.height * 0.16)
+            let availableH = geo.size.height - reservedTop - 24
+            let byHeight = floor((availableH - spacing * 4) / 5)
+            let buttonSize = max(40, min(isPad ? 128 : 96, byWidth, byHeight))
             let wideZeroWidth = buttonSize * 2 + spacing
+            let keyScale = buttonSize / 80
 
             ZStack {
                 (isDark ? Color.black : Color(red: 0.96, green: 0.96, blue: 0.97))
@@ -101,7 +108,7 @@ struct IOS26CalculatorDecoyView: View {
                         }
 
                         Text(formattedDisplay)
-                            .font(.system(size: displayFontSize(for: formattedDisplay), weight: .light))
+                            .font(.system(size: displayFontSize(for: formattedDisplay) * max(0.7, min(1.5, keyScale)), weight: .light))
                             .foregroundColor(isDark ? .white : .black)
                             .lineLimit(1)
                             .minimumScaleFactor(0.38)
@@ -128,7 +135,8 @@ struct IOS26CalculatorDecoyView: View {
                                 systemImage: canBackspace ? "delete.left" : nil,
                                 diameter: buttonSize,
                                 background: topFuncFill,
-                                foreground: topFuncForeground
+                                foreground: topFuncForeground,
+                                fontSize: 30 * keyScale
                             ) {
                                 if canBackspace {
                                     backspaceDigit()
@@ -142,7 +150,8 @@ struct IOS26CalculatorDecoyView: View {
                                 systemImage: "plus.forwardslash.minus",
                                 diameter: buttonSize,
                                 background: topFuncFill,
-                                foreground: topFuncForeground
+                                foreground: topFuncForeground,
+                                fontSize: 30 * keyScale
                             ) {
                                 toggleSign()
                             }
@@ -152,7 +161,8 @@ struct IOS26CalculatorDecoyView: View {
                                 systemImage: nil,
                                 diameter: buttonSize,
                                 background: topFuncFill,
-                                foreground: topFuncForeground
+                                foreground: topFuncForeground,
+                                fontSize: 30 * keyScale
                             ) {
                                 applyPercent()
                             }
@@ -190,7 +200,8 @@ struct IOS26CalculatorDecoyView: View {
                                 width: wideZeroWidth,
                                 height: buttonSize,
                                 background: digitFill,
-                                foreground: digitForeground
+                                foreground: digitForeground,
+                                fontSize: 34 * keyScale
                             ) {
                                 tapDigit("0")
                             }
@@ -200,7 +211,8 @@ struct IOS26CalculatorDecoyView: View {
                                 systemImage: nil,
                                 diameter: buttonSize,
                                 background: digitFill,
-                                foreground: digitForeground
+                                foreground: digitForeground,
+                                fontSize: 34 * keyScale
                             ) {
                                 tapDecimal()
                             }
@@ -211,7 +223,7 @@ struct IOS26CalculatorDecoyView: View {
                                 diameter: buttonSize,
                                 background: appleOrange,
                                 foreground: .white,
-                                fontSize: 38
+                                fontSize: 38 * keyScale
                             ) {
                                 tapEquals()
                             }
@@ -306,7 +318,8 @@ struct IOS26CalculatorDecoyView: View {
             systemImage: nil,
             diameter: size,
             background: digitFill,
-            foreground: digitForeground
+            foreground: digitForeground,
+            fontSize: 34 * (size / 80)
         ) {
             tapDigit(d)
         }
@@ -320,7 +333,7 @@ struct IOS26CalculatorDecoyView: View {
             diameter: size,
             background: isHighlighted ? .white : appleOrange,
             foreground: isHighlighted ? appleOrange : .white,
-            fontSize: 38
+            fontSize: 38 * (size / 80)
         ) {
             tapOperator(op)
         }
@@ -699,6 +712,7 @@ private struct CalcWideZeroKey: View {
     let height: CGFloat
     let background: Color
     let foreground: Color
+    var fontSize: CGFloat = 34
     let action: () -> Void
 
     var body: some View {
@@ -710,7 +724,7 @@ private struct CalcWideZeroKey: View {
                     .shadow(color: Color.black.opacity(0.08), radius: 2, x: 0, y: 1)
 
                 Text("0")
-                    .font(.system(size: 34, weight: .regular))
+                    .font(.system(size: fontSize, weight: .regular))
                     .foregroundColor(foreground)
                     .padding(.leading, height * 0.38)
             }

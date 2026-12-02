@@ -10,7 +10,7 @@
 
 static void (*orig__willPerformHostCallback)(id self, SEL _cmd, id callback);
 
-static void hook__willPerformHostCallback(NSExtensionContext* self, SEL _cmd, id callback) {
+static void cvhook__willPerformHostCallback(NSExtensionContext* self, SEL _cmd, id callback) {
     NSExtensionItem *item = self.inputItems.firstObject;
     NSDictionary *launchOptions = item.userInfo;
     if ([launchOptions[@"url"] isKindOfClass:NSURL.class]) {
@@ -28,5 +28,5 @@ static void ExtensionHookInit(void) {
     Class class = objc_lookUpClass("EXExtensionContextImplementation");
     Method method = class_getInstanceMethod(class, NSSelectorFromString(@"_willPerformHostCallback:"));
     orig__willPerformHostCallback = (void *)method_getImplementation(method);
-    method_setImplementation(method, (IMP)hook__willPerformHostCallback);
+    method_setImplementation(method, (IMP)cvhook__willPerformHostCallback);
 }

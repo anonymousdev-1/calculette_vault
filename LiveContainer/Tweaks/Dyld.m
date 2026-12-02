@@ -81,7 +81,7 @@ static inline int translateImageIndex(int origin) {
     return origin;
 }
 
-void* hook_dlsym(void * __handle, const char * __symbol) {
+void* cvhook_dlsym(void * __handle, const char * __symbol) {
     if(__handle == (void*)RTLD_MAIN_ONLY) {
         if(strcmp(__symbol, MH_EXECUTE_SYM) == 0) {
             if(!appExecutableFileTypeOverwritten) {
@@ -108,19 +108,19 @@ void* hook_dlsym(void * __handle, const char * __symbol) {
     __attribute__((musttail)) return orig_dlsym(__handle, __symbol);
 }
 
-uint32_t hook_dyld_image_count(void) {
+uint32_t cvhook_dyld_image_count(void) {
     return orig_dyld_image_count() - 1 - (uint32_t)tweakLoaderLoaded;
 }
 
-const struct mach_header* hook_dyld_get_image_header(uint32_t image_index) {
+const struct mach_header* cvhook_dyld_get_image_header(uint32_t image_index) {
     __attribute__((musttail)) return orig_dyld_get_image_header(translateImageIndex(image_index));
 }
 
-intptr_t hook_dyld_get_image_vmaddr_slide(uint32_t image_index) {
+intptr_t cvhook_dyld_get_image_vmaddr_slide(uint32_t image_index) {
     __attribute__((musttail)) return orig_dyld_get_image_vmaddr_slide(translateImageIndex(image_index));
 }
 
-const char* hook_dyld_get_image_name(uint32_t image_index) {
+const char* cvhook_dyld_get_image_name(uint32_t image_index) {
     __attribute__((musttail)) return orig_dyld_get_image_name(translateImageIndex(image_index));
 }
 
@@ -151,7 +151,7 @@ void* getDSCAddr(void) {
 }
 
 void* getCachedSymbol(NSString* symbolName, mach_header_u* header) {
-    NSDictionary* symbolOffsetDict = [NSUserDefaults.lcSharedDefaults objectForKey:@"symbolOffsetCache"][symbolName];
+    NSDictionary* symbolOffsetDict = [NSUserDefaults.cv_lcSharedDefaults objectForKey:@"symbolOffsetCache"][symbolName];
     if(!symbolOffsetDict) {
         return NULL;
     }
@@ -168,7 +168,7 @@ void* getCachedSymbol(NSString* symbolName, mach_header_u* header) {
 }
 
 void saveCachedSymbol(NSString* symbolName, mach_header_u* header, uint64_t offset) {
-    NSMutableDictionary* allSymbolOffsetDict = [[NSUserDefaults.lcSharedDefaults objectForKey:@"symbolOffsetCache"] mutableCopy];
+    NSMutableDictionary* allSymbolOffsetDict = [[NSUserDefaults.cv_lcSharedDefaults objectForKey:@"symbolOffsetCache"] mutableCopy];
     if(!allSymbolOffsetDict) {
         allSymbolOffsetDict = [[NSMutableDictionary alloc] init];
     }
@@ -177,10 +177,10 @@ void saveCachedSymbol(NSString* symbolName, mach_header_u* header, uint64_t offs
         @"uuid": [NSData dataWithBytes:LCGetMachOUUID(header) length:16],
         @"offset": @(offset),
     };
-    [NSUserDefaults.lcSharedDefaults setObject:allSymbolOffsetDict forKey:@"symbolOffsetCache"];
+    [NSUserDefaults.cv_lcSharedDefaults setObject:allSymbolOffsetDict forKey:@"symbolOffsetCache"];
 }
 
-bool hook_dyld_program_sdk_at_least(void* dyldApiInstancePtr, dyld_build_version_t version) {
+bool cvhook_dyld_program_sdk_at_least(void* dyldApiInstancePtr, dyld_build_version_t version) {
     // we are targeting ios, so we hard code 2
     if(version.platform == 0xffffffff){
         return version.version <= guestAppSdkVersionSet;
@@ -191,7 +191,7 @@ bool hook_dyld_program_sdk_at_least(void* dyldApiInstancePtr, dyld_build_version
     }
 }
 
-uint32_t hook_dyld_get_program_sdk_version(void* dyldApiInstancePtr) {
+uint32_t cvhook_dyld_get_program_sdk_version(void* dyldApiInstancePtr) {
     return guestAppSdkVersion;
 }
 
@@ -361,20 +361,20 @@ void DyldHooksInit(bool hideLiveContainer, bool hookDlopen, uint32_t spoofSDKVer
         }
     }
     
-    if(NSUserDefaults.isLiveProcess) {
-        lcMainBundlePath = NSUserDefaults.lcMainBundle.bundlePath.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent.fileSystemRepresentation;
+    if(NSUserDefaults.cv_isLiveProcess) {
+        lcMainBundlePath = NSUserDefaults.cv_lcMainBundle.bundlePath.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent.fileSystemRepresentation;
     } else {
-        lcMainBundlePath = NSUserDefaults.lcMainBundle.bundlePath.fileSystemRepresentation;
+        lcMainBundlePath = NSUserDefaults.cv_lcMainBundle.bundlePath.fileSystemRepresentation;
     }
     orig_dyld_get_image_header = _dyld_get_image_header;
     
     // hook dlsym to solve RTLD_MAIN_ONLY, hook other functions to hide LiveContainer itself
-    litehook_rebind_symbol(LITEHOOK_REBIND_GLOBAL, dlsym, hook_dlsym, nil);
+    litehook_rebind_symbol(LITEHOOK_REBIND_GLOBAL, dlsym, cvhook_dlsym, nil);
     if(hideLiveContainer) {
-        litehook_rebind_symbol(LITEHOOK_REBIND_GLOBAL, _dyld_image_count, hook_dyld_image_count, nil);
-        litehook_rebind_symbol(LITEHOOK_REBIND_GLOBAL, _dyld_get_image_header, hook_dyld_get_image_header, nil);
-        litehook_rebind_symbol(LITEHOOK_REBIND_GLOBAL, _dyld_get_image_vmaddr_slide, hook_dyld_get_image_vmaddr_slide, nil);
-        litehook_rebind_symbol(LITEHOOK_REBIND_GLOBAL, _dyld_get_image_name, hook_dyld_get_image_name, nil);
+        litehook_rebind_symbol(LITEHOOK_REBIND_GLOBAL, _dyld_image_count, cvhook_dyld_image_count, nil);
+        litehook_rebind_symbol(LITEHOOK_REBIND_GLOBAL, _dyld_get_image_header, cvhook_dyld_get_image_header, nil);
+        litehook_rebind_symbol(LITEHOOK_REBIND_GLOBAL, _dyld_get_image_vmaddr_slide, cvhook_dyld_get_image_vmaddr_slide, nil);
+        litehook_rebind_symbol(LITEHOOK_REBIND_GLOBAL, _dyld_get_image_name, cvhook_dyld_get_image_name, nil);
         _dyld_register_func_for_add_image((void (*)(const struct mach_header *, intptr_t))hideLiveContainerImageCallback);
     }
     
@@ -383,8 +383,8 @@ void DyldHooksInit(bool hideLiveContainer, bool hookDlopen, uint32_t spoofSDKVer
     if(spoofSDKVersion) {
         guestAppSdkVersion = spoofSDKVersion;
         if(!initGuestSDKVersionInfo() ||
-           !performHookDyldApi("dyld_program_sdk_at_least", 1, (void**)&orig_dyld_program_sdk_at_least, hook_dyld_program_sdk_at_least) ||
-           !performHookDyldApi("dyld_get_program_sdk_version", 0, (void**)&orig_dyld_get_program_sdk_version, hook_dyld_get_program_sdk_version)) {
+           !performHookDyldApi("dyld_program_sdk_at_least", 1, (void**)&orig_dyld_program_sdk_at_least, cvhook_dyld_program_sdk_at_least) ||
+           !performHookDyldApi("dyld_get_program_sdk_version", 0, (void**)&orig_dyld_get_program_sdk_version, cvhook_dyld_get_program_sdk_version)) {
             return;
         }
     }
@@ -411,19 +411,19 @@ void* getGuestAppHeader(void) {
 #endif
 static void *lockPtrToIgnore;
 static mach_port_t tidToIgnore;
-void hook_libdyld_os_unfair_recursive_lock_lock_with_options(HOOK_LOCK_1ST_ARG void* lock, uint32_t options) {
+void cvhook_libdyld_os_unfair_recursive_lock_lock_with_options(HOOK_LOCK_1ST_ARG void* lock, uint32_t options) {
     if(!lockPtrToIgnore) lockPtrToIgnore = lock;
     if(lock != lockPtrToIgnore || tidToIgnore != mach_thread_self()) {
         os_unfair_recursive_lock_lock_with_options(lock, options);
     }
 }
-void hook_libdyld_os_unfair_recursive_lock_unlock(HOOK_LOCK_1ST_ARG void* lock) {
+void cvhook_libdyld_os_unfair_recursive_lock_unlock(HOOK_LOCK_1ST_ARG void* lock) {
     if(lock != lockPtrToIgnore || tidToIgnore != mach_thread_self()) {
         os_unfair_recursive_lock_unlock(lock);
     }
 }
 
-bool hook_libdyld_os_unfair_recursive_lock_trylock(HOOK_LOCK_1ST_ARG void* lock) {
+bool cvhook_libdyld_os_unfair_recursive_lock_trylock(HOOK_LOCK_1ST_ARG void* lock) {
     if(!lockPtrToIgnore) lockPtrToIgnore = lock;
     if(lock != lockPtrToIgnore || tidToIgnore != mach_thread_self()) {
         return os_unfair_recursive_lock_trylock(lock);
@@ -518,11 +518,11 @@ void *dlopen_nolock(const char *path, int mode) {
         os_thread_self_restrict_tpro_to_rw();
     }
     void *origLockPtr = *lockPtr, *origUnlockPtr = *unlockPtr, *origTryLockPtr = 0;
-    *lockPtr = hook_libdyld_os_unfair_recursive_lock_lock_with_options;
-    *unlockPtr = hook_libdyld_os_unfair_recursive_lock_unlock;
+    *lockPtr = cvhook_libdyld_os_unfair_recursive_lock_lock_with_options;
+    *unlockPtr = cvhook_libdyld_os_unfair_recursive_lock_unlock;
     if(shouldPatchTrylock) {
         origTryLockPtr = *trylockPtr;
-        *trylockPtr = hook_libdyld_os_unfair_recursive_lock_trylock;
+        *trylockPtr = cvhook_libdyld_os_unfair_recursive_lock_trylock;
     }
     
     ret = builtin_vm_protect(mach_task_self(), vtablePageStart, 16384, false, PROT_READ);
@@ -555,11 +555,11 @@ void *dlopen_nolock(const char *path, int mode) {
         os_thread_self_restrict_tpro_to_rw();
     }
 #else
-    litehook_rebind_symbol(libdyldHeader, os_unfair_recursive_lock_lock_with_options, hook_libdyld_os_unfair_recursive_lock_lock_with_options, nil);
-    litehook_rebind_symbol(libdyldHeader, os_unfair_recursive_lock_unlock, hook_libdyld_os_unfair_recursive_lock_unlock, nil);
+    litehook_rebind_symbol(libdyldHeader, os_unfair_recursive_lock_lock_with_options, cvhook_libdyld_os_unfair_recursive_lock_lock_with_options, nil);
+    litehook_rebind_symbol(libdyldHeader, os_unfair_recursive_lock_unlock, cvhook_libdyld_os_unfair_recursive_lock_unlock, nil);
     void *result = dlopen(path, mode);
-    litehook_rebind_symbol(libdyldHeader, hook_libdyld_os_unfair_recursive_lock_lock_with_options, os_unfair_recursive_lock_lock_with_options, nil);
-    litehook_rebind_symbol(libdyldHeader, hook_libdyld_os_unfair_recursive_lock_unlock, os_unfair_recursive_lock_unlock, nil);
+    litehook_rebind_symbol(libdyldHeader, cvhook_libdyld_os_unfair_recursive_lock_lock_with_options, os_unfair_recursive_lock_lock_with_options, nil);
+    litehook_rebind_symbol(libdyldHeader, cvhook_libdyld_os_unfair_recursive_lock_unlock, os_unfair_recursive_lock_unlock, nil);
 #endif
     return result;
 }

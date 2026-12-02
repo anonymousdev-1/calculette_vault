@@ -104,7 +104,7 @@ static LCBackgroundTaskCoder *taskCoder(NSCoder *coder, NSString *source, NSStri
     return adapter;
 }
 
-static void hook_encodeActivity(id self, SEL selector, NSCoder *coder) {
+static void cvhook_encodeActivity(id self, SEL selector, NSCoder *coder) {
     if (isXPCCoder(coder, @"NSXPCEncoder") && [[self launchReason] isEqualToString:continuedProcessingReason]) {
         NSString *source = [self clientProvidedIdentifier];
         NSString *destination = hostTaskIdentifier(source);
@@ -117,8 +117,8 @@ static void hook_encodeActivity(id self, SEL selector, NSCoder *coder) {
     originalEncodeActivity(self, selector, coder);
 }
 
-static id hook_decodeActivity(id self __attribute__((ns_consumed)), SEL selector, NSCoder *coder) __attribute__((ns_returns_retained));
-static id hook_decodeActivity(id self __attribute__((ns_consumed)), SEL selector, NSCoder *coder) {
+static id cvhook_decodeActivity(id self __attribute__((ns_consumed)), SEL selector, NSCoder *coder) __attribute__((ns_returns_retained));
+static id cvhook_decodeActivity(id self __attribute__((ns_consumed)), SEL selector, NSCoder *coder) {
     if (isXPCCoder(coder, @"NSXPCDecoder")) {
         NSString *reason = [coder decodeObjectOfClass:NSString.class forKey:@"launchReason"];
         NSString *name = [coder decodeObjectOfClass:NSString.class forKey:@"name"];
@@ -134,7 +134,7 @@ static id hook_decodeActivity(id self __attribute__((ns_consumed)), SEL selector
     return originalDecodeActivity(self, selector, coder);
 }
 
-static void hook_cancelTask(id self, SEL selector, NSString *identifier) {
+static void cvhook_cancelTask(id self, SEL selector, NSString *identifier) {
     // Cancellation carries no task type. Cancel both aliases so ordinary tasks
     // still work, including when cancelling before querying pending requests.
     originalCancelTask(self, selector, identifier);
@@ -142,7 +142,7 @@ static void hook_cancelTask(id self, SEL selector, NSString *identifier) {
     if (destination != identifier) originalCancelTask(self, selector, destination);
 }
 
-static BOOL hook_isPermissibleIdentifier(id self, SEL selector, NSString *identifier) {
+static BOOL cvhook_isPermissibleIdentifier(id self, SEL selector, NSString *identifier) {
     // Implement the declared rules explicitly, rather than changing the wildcard
     // validator (whose result is inverted for wildcard registration on iOS 26).
     if (isGuestTaskIdentifier(identifier)) return YES;
@@ -151,11 +151,11 @@ static BOOL hook_isPermissibleIdentifier(id self, SEL selector, NSString *identi
 
 __attribute__((constructor))
 static void BackgroundTasksGuestHooksInit(void) {
-    if (!NSUserDefaults.lcGuestAppId || ![NSUserDefaults.guestAppInfo[@"fixBackgroundTaskIdentifiers"] boolValue]) return;
+    if (!NSUserDefaults.cv_lcGuestAppId || ![NSUserDefaults.cv_guestAppInfo[@"fixBackgroundTaskIdentifiers"] boolValue]) return;
     if (@available(iOS 26.0, *)) {
-        NSString *guestBundleIdentifier = NSUserDefaults.lcGuestAppId;
-        NSBundle *hostBundle = NSUserDefaults.lcMainBundle;
-        if (NSUserDefaults.isLiveProcess) {
+        NSString *guestBundleIdentifier = NSUserDefaults.cv_lcGuestAppId;
+        NSBundle *hostBundle = NSUserDefaults.cv_lcMainBundle;
+        if (NSUserDefaults.cv_isLiveProcess) {
             // dasd uses the root application's identity, not LiveProcess.appex's ID.
             hostBundle = [NSBundle bundleWithPath:hostBundle.bundlePath.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent];
         }
@@ -192,9 +192,9 @@ static void BackgroundTasksGuestHooksInit(void) {
         Method permissible = class_getInstanceMethod(registryClass, NSSelectorFromString(@"isPermissibleFullyComposedIdentifier:"));
         // Install only when the complete round trip is available on this OS.
         if (!encode || !decode || !cancel || !permissible) return;
-        originalEncodeActivity = (void *)method_setImplementation(encode, (IMP)hook_encodeActivity);
-        originalDecodeActivity = (void *)method_setImplementation(decode, (IMP)hook_decodeActivity);
-        originalCancelTask = (void *)method_setImplementation(cancel, (IMP)hook_cancelTask);
-        originalIsPermissibleIdentifier = (void *)method_setImplementation(permissible, (IMP)hook_isPermissibleIdentifier);
+        originalEncodeActivity = (void *)method_setImplementation(encode, (IMP)cvhook_encodeActivity);
+        originalDecodeActivity = (void *)method_setImplementation(decode, (IMP)cvhook_decodeActivity);
+        originalCancelTask = (void *)method_setImplementation(cancel, (IMP)cvhook_cancelTask);
+        originalIsPermissibleIdentifier = (void *)method_setImplementation(permissible, (IMP)cvhook_isPermissibleIdentifier);
     }
 }

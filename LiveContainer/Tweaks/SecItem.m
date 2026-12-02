@@ -118,7 +118,7 @@ OSStatus new_SecKeyGeneratePair(CFDictionaryRef parameters, SecKeyRef *publicKey
 void SecItemGuestHooksInit(void)  {
 
     containerId = [NSString stringWithUTF8String:getenv("HOME")].lastPathComponent;
-    NSDictionary* infoDict = [NSUserDefaults guestContainerInfo];
+    NSDictionary* infoDict = [NSUserDefaults cv_guestContainerInfo];
     int keychainGroupId = [infoDict[@"keychainGroupId"] intValue];
     NSString* groupId = [LCSharedUtils teamIdentifier];
     if(keychainGroupId == 0) {

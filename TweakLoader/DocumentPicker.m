@@ -7,26 +7,26 @@
 BOOL fixFilePicker;
 __attribute__((constructor))
 static void NSFMGuestHooksInit() {
-    if(!NSUserDefaults.lcGuestAppId) return;
-    fixFilePicker = [NSUserDefaults.guestAppInfo[@"doSymlinkInbox"] boolValue];
+    if(!NSUserDefaults.cv_lcGuestAppId) return;
+    fixFilePicker = [NSUserDefaults.cv_guestAppInfo[@"doSymlinkInbox"] boolValue];
     
-    swizzle(UIDocumentPickerViewController.class, @selector(initForOpeningContentTypes:asCopy:), @selector(hook_initForOpeningContentTypes:asCopy:));
-    swizzle(UIDocumentPickerViewController.class, @selector(initWithDocumentTypes:inMode:), @selector(hook_initWithDocumentTypes:inMode:));
-    swizzle(UIDocumentBrowserViewController.class, @selector(initForOpeningContentTypes:), @selector(hook_initForOpeningContentTypes));
-    swizzleClassMethod(UTType.class, @selector(typeWithIdentifier:), @selector(hook_typeWithIdentifier:));
+    swizzle(UIDocumentPickerViewController.class, @selector(initForOpeningContentTypes:asCopy:), @selector(cvhook_initForOpeningContentTypes:asCopy:));
+    swizzle(UIDocumentPickerViewController.class, @selector(initWithDocumentTypes:inMode:), @selector(cvhook_initWithDocumentTypes:inMode:));
+    swizzle(UIDocumentBrowserViewController.class, @selector(initForOpeningContentTypes:), @selector(cvhook_initForOpeningContentTypes));
+    swizzleClassMethod(UTType.class, @selector(typeWithIdentifier:), @selector(cvhook_typeWithIdentifier:));
     if (fixFilePicker) {
-        swizzle(NSURL.class, @selector(startAccessingSecurityScopedResource), @selector(hook_startAccessingSecurityScopedResource));
-        swizzle(UIDocumentPickerViewController.class, @selector(setAllowsMultipleSelection:), @selector(hook_setAllowsMultipleSelection:));
+        swizzle(NSURL.class, @selector(startAccessingSecurityScopedResource), @selector(cvhook_startAccessingSecurityScopedResource));
+        swizzle(UIDocumentPickerViewController.class, @selector(setAllowsMultipleSelection:), @selector(cvhook_setAllowsMultipleSelection:));
     }
-    if ([NSUserDefaults.guestAppInfo[@"fixFilePickerNew"] boolValue] || NSUserDefaults.isSideStore) {
-        swizzle(DOCConfiguration.class, @selector(setHostIdentifier:), @selector(hook_setHostIdentifier:));
+    if ([NSUserDefaults.cv_guestAppInfo[@"fixFilePickerNew"] boolValue] || NSUserDefaults.cv_isSideStore) {
+        swizzle(DOCConfiguration.class, @selector(setHostIdentifier:), @selector(cvhook_setHostIdentifier:));
     }
 
 }
 
 @implementation UIDocumentPickerViewController(LiveContainerHook)
 
-- (instancetype)hook_initForOpeningContentTypes:(NSArray<UTType *> *)contentTypes asCopy:(BOOL)asCopy {
+- (instancetype)cvhook_initForOpeningContentTypes:(NSArray<UTType *> *)contentTypes asCopy:(BOOL)asCopy {
     
     // prevent crash when selecting only folder
     BOOL shouldMultiselect = NO;
@@ -40,25 +40,25 @@ static void NSFMGuestHooksInit() {
 
     
     if(fixFilePicker) {
-        UIDocumentPickerViewController* ans = [self hook_initForOpeningContentTypes:contentTypesNew asCopy:YES];
+        UIDocumentPickerViewController* ans = [self cvhook_initForOpeningContentTypes:contentTypesNew asCopy:YES];
         if(shouldMultiselect) {
-            [ans hook_setAllowsMultipleSelection:YES];
+            [ans cvhook_setAllowsMultipleSelection:YES];
         }
         return ans;
     } else {
-        return [self hook_initForOpeningContentTypes:contentTypesNew asCopy:asCopy];
+        return [self cvhook_initForOpeningContentTypes:contentTypesNew asCopy:asCopy];
     }
 }
 
-- (instancetype)hook_initWithDocumentTypes:(NSArray<UTType *> *)contentTypes inMode:(NSUInteger)mode {
+- (instancetype)cvhook_initWithDocumentTypes:(NSArray<UTType *> *)contentTypes inMode:(NSUInteger)mode {
     return [self initForOpeningContentTypes:contentTypes asCopy:(mode == 1 ? NO : YES)];
 }
 
-- (void)hook_setAllowsMultipleSelection:(BOOL)allowsMultipleSelection {
+- (void)cvhook_setAllowsMultipleSelection:(BOOL)allowsMultipleSelection {
     if([self allowsMultipleSelection]) {
         return;
     }
-    [self hook_setAllowsMultipleSelection:YES];
+    [self cvhook_setAllowsMultipleSelection:YES];
 }
 
 @end
@@ -66,9 +66,9 @@ static void NSFMGuestHooksInit() {
 
 @implementation UIDocumentBrowserViewController(LiveContainerHook)
 
-- (instancetype)hook_initForOpeningContentTypes:(NSArray<UTType *> *)contentTypes {
+- (instancetype)cvhook_initForOpeningContentTypes:(NSArray<UTType *> *)contentTypes {
     NSArray<UTType *> * contentTypesNew = @[UTTypeItem, UTTypeFolder];
-    return [self hook_initForOpeningContentTypes:contentTypesNew];
+    return [self cvhook_initForOpeningContentTypes:contentTypesNew];
 }
 
 @end
@@ -76,8 +76,8 @@ static void NSFMGuestHooksInit() {
 
 @implementation NSURL(LiveContainerHook)
 
-- (BOOL)hook_startAccessingSecurityScopedResource {
-    [self hook_startAccessingSecurityScopedResource];
+- (BOOL)cvhook_startAccessingSecurityScopedResource {
+    [self cvhook_startAccessingSecurityScopedResource];
     return YES;
 }
 
@@ -85,8 +85,8 @@ static void NSFMGuestHooksInit() {
 
 @implementation UTType(LiveContainerHook)
 
-+(instancetype)hook_typeWithIdentifier:(NSString*)identifier {
-    UTType* ans = [UTType hook_typeWithIdentifier:identifier];
++(instancetype)cvhook_typeWithIdentifier:(NSString*)identifier {
+    UTType* ans = [UTType cvhook_typeWithIdentifier:identifier];
     // imported / exported TypeWithIdentifier calls ___UTGetDeclarationStatusFromInfoPlist which directly creates types without tags from Info.plist
     if(ans) {
         return ans;
@@ -102,7 +102,7 @@ static void NSFMGuestHooksInit() {
 
 @implementation DOCConfiguration(LiveContainerHook)
 
-- (void)hook_setHostIdentifier:(NSString *)ignored {
+- (void)cvhook_setHostIdentifier:(NSString *)ignored {
     CFErrorRef error = NULL;
     void* taskSelf = SecTaskCreateFromSelf(NULL);
     CFTypeRef value = SecTaskCopyValueForEntitlement(taskSelf, CFSTR("application-identifier"), &error);
@@ -113,14 +113,14 @@ static void NSFMGuestHooksInit() {
         NSRange dotRange = [entStr rangeOfString:@"."];
         if (dotRange.location != NSNotFound) {
                NSString *result = [entStr substringFromIndex:dotRange.location + 1];
-            [self hook_setHostIdentifier:result];
+            [self cvhook_setHostIdentifier:result];
         } else {
-            [self hook_setHostIdentifier:entStr];
+            [self cvhook_setHostIdentifier:entStr];
         }
     } else if (error) {
         NSLog(@"Error fetching entitlement: %@", error);
         CFRelease(error);
-        [self hook_setHostIdentifier:ignored];
+        [self cvhook_setHostIdentifier:ignored];
     }
 }
 

@@ -7,7 +7,7 @@
 @import Foundation;
 
 @interface NSUserDefaults(Localization)
-+ (NSBundle*_Nonnull)lcMainBundle;
++ (NSBundle*_Nonnull)cv_lcMainBundle;
 @end
 
 @interface NSString (Localization)

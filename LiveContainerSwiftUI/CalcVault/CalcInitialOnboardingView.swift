@@ -115,9 +115,9 @@ struct CalcInitialOnboardingView: View {
                 Spacer(minLength: 6)
 
                 // Circular Keypad
-                VStack(spacing: 14) {
+                VStack(spacing: CalcKeypadMetrics.rowSpacing) {
                     ForEach(rows, id: \.self) { row in
-                        HStack(spacing: 24) {
+                        HStack(spacing: CalcKeypadMetrics.keySpacing) {
                             ForEach(row, id: \.self) { d in
                                 OnboardingRoundKey(digit: d) {
                                     appendDigit(d)
@@ -126,8 +126,8 @@ struct CalcInitialOnboardingView: View {
                         }
                     }
 
-                    HStack(spacing: 24) {
-                        Color.clear.frame(width: 74, height: 74)
+                    HStack(spacing: CalcKeypadMetrics.keySpacing) {
+                        Color.clear.frame(width: CalcKeypadMetrics.keySize, height: CalcKeypadMetrics.keySize)
 
                         OnboardingRoundKey(digit: "0") {
                             appendDigit("0")
@@ -141,12 +141,12 @@ struct CalcInitialOnboardingView: View {
                                 Image(systemName: "delete.left.fill")
                                     .font(.system(size: 22, weight: .medium))
                                     .foregroundColor(.primary)
-                                    .frame(width: 74, height: 74)
+                                    .frame(width: CalcKeypadMetrics.keySize, height: CalcKeypadMetrics.keySize)
                                     .background(Color.primary.opacity(0.06), in: Circle())
                                     .clipShape(Circle())
                             }
                         } else {
-                            Color.clear.frame(width: 74, height: 74)
+                            Color.clear.frame(width: CalcKeypadMetrics.keySize, height: CalcKeypadMetrics.keySize)
                         }
                     }
                 }
@@ -334,16 +334,16 @@ struct SingleCodeUpdateModal: View {
                     }
                     .padding(.vertical, 12)
 
-                    VStack(spacing: 14) {
+                    VStack(spacing: CalcKeypadMetrics.rowSpacing) {
                         ForEach(rows, id: \.self) { row in
-                            HStack(spacing: 24) {
+                            HStack(spacing: CalcKeypadMetrics.keySpacing) {
                                 ForEach(row, id: \.self) { d in
                                     OnboardingRoundKey(digit: d) { tap(d) }
                                 }
                             }
                         }
-                        HStack(spacing: 24) {
-                            Color.clear.frame(width: 74, height: 74)
+                        HStack(spacing: CalcKeypadMetrics.keySpacing) {
+                            Color.clear.frame(width: CalcKeypadMetrics.keySize, height: CalcKeypadMetrics.keySize)
                             OnboardingRoundKey(digit: "0") { tap("0") }
                             if !digits.isEmpty {
                                 Button {
@@ -352,11 +352,11 @@ struct SingleCodeUpdateModal: View {
                                     Image(systemName: "delete.left.fill")
                                         .font(.system(size: 22))
                                         .foregroundColor(.primary)
-                                        .frame(width: 74, height: 74)
+                                        .frame(width: CalcKeypadMetrics.keySize, height: CalcKeypadMetrics.keySize)
                                         .background(Color.primary.opacity(0.06), in: Circle())
                                 }
                             } else {
-                                Color.clear.frame(width: 74, height: 74)
+                                Color.clear.frame(width: CalcKeypadMetrics.keySize, height: CalcKeypadMetrics.keySize)
                             }
                         }
                     }
@@ -429,13 +429,26 @@ private struct OnboardingRoundKey: View {
     var body: some View {
         Button(action: action) {
             Text(digit)
-                .font(.system(size: 31, weight: .regular, design: .rounded))
+                .font(.system(size: CalcKeypadMetrics.keySize * 0.42, weight: .regular, design: .rounded))
                 .foregroundColor(.primary)
-                .frame(width: 74, height: 74)
+                .frame(width: CalcKeypadMetrics.keySize, height: CalcKeypadMetrics.keySize)
                 .background(.ultraThinMaterial, in: Circle())
                 .overlay(Circle().stroke(Color.primary.opacity(0.12), lineWidth: 0.7))
                 .clipShape(Circle())
                 .contentShape(Circle())
         }
     }
+}
+
+/// Adaptive key metrics for the passcode keypads (iPhone SE → iPad Pro 13").
+enum CalcKeypadMetrics {
+    static var keySize: CGFloat {
+        let b = UIScreen.main.bounds
+        let short = min(b.width, b.height)
+        let long = max(b.width, b.height)
+        let cap: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? 96 : 84
+        return max(54, min(cap, short * 0.2, long * 0.105))
+    }
+    static var keySpacing: CGFloat { keySize * 0.32 }
+    static var rowSpacing: CGFloat { keySize * 0.19 }
 }

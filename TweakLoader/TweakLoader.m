@@ -82,7 +82,7 @@ static void TweakLoaderConstructor() {
     NSString *globalTweakFolder = @(tweakFolderC);
     unsetenv("LC_GLOBAL_TWEAKS_FOLDER");
     
-    if([NSUserDefaults.guestAppInfo[@"dontInjectTweakLoader"] boolValue]) {
+    if([NSUserDefaults.cv_guestAppInfo[@"dontInjectTweakLoader"] boolValue]) {
         // don't load any tweak since tweakloader is loaded after all initializers
         NSLog(@"Skip loading tweaks");
         return;
@@ -92,7 +92,7 @@ static void TweakLoaderConstructor() {
     
     NSArray<NSURL *> *globalTweaks = [NSFileManager.defaultManager contentsOfDirectoryAtURL:[NSURL fileURLWithPath:globalTweakFolder]
     includingPropertiesForKeys:@[] options:0 error:nil];
-    NSString *tweakFolderName = NSUserDefaults.guestAppInfo[@"LCTweakFolder"];
+    NSString *tweakFolderName = NSUserDefaults.cv_guestAppInfo[@"LCTweakFolder"];
     
     if([globalTweaks count] <= 1 && tweakFolderName.length == 0) {
         // nothing to load
@@ -101,10 +101,10 @@ static void TweakLoaderConstructor() {
 
     // Load CydiaSubstrate
     const char *lcMainBundlePath;
-    if(NSUserDefaults.isLiveProcess) {
-        lcMainBundlePath = NSUserDefaults.lcMainBundle.bundlePath.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent.fileSystemRepresentation;
+    if(NSUserDefaults.cv_isLiveProcess) {
+        lcMainBundlePath = NSUserDefaults.cv_lcMainBundle.bundlePath.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent.fileSystemRepresentation;
     } else {
-        lcMainBundlePath = NSUserDefaults.lcMainBundle.bundlePath.fileSystemRepresentation;
+        lcMainBundlePath = NSUserDefaults.cv_lcMainBundle.bundlePath.fileSystemRepresentation;
     }
     char substratePath[PATH_MAX];
     snprintf(substratePath, sizeof(substratePath), "%s/Frameworks/CydiaSubstrate.framework/CydiaSubstrate", lcMainBundlePath);

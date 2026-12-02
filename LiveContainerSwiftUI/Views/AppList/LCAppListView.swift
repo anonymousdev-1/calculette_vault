@@ -234,7 +234,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                     }
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    if(UserDefaults.sideStoreExist()) {
+                    if(UserDefaults.cv_sideStoreExist()) {
                         Button {
                             LCUtils.openSideStore(delegate: self)
                         } label: {
@@ -1167,7 +1167,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
             return
         }
         
-        if url.scheme == "sidestore" && UserDefaults.sideStoreExist() {
+        if url.scheme == "sidestore" && UserDefaults.cv_sideStoreExist() {
             UserDefaults.standard.setValue(url.absoluteString, forKey: "launchAppUrlScheme")
             LCUtils.openSideStore(delegate: self)
             return

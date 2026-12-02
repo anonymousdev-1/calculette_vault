@@ -560,7 +560,7 @@ struct StealthSingleAppAdminView: View {
             }
         }
 
-        if UserDefaults.sideStoreExist() {
+        if UserDefaults.cv_sideStoreExist() {
             guard let ok = await certificateImportFromSideStoreAlert.open(), ok else { return }
             let query: [String: Any] = [
                 kSecClass as String: kSecClassGenericPassword,

@@ -39,7 +39,7 @@
     self.bundleId = bundleId;
     self.scaleRatio = 1.0;
     self.isAppTerminationCleanUpCalled = false;
-    self.isNativeWindow = [NSUserDefaults.lcSharedDefaults integerForKey:@"LCMultitaskMode" ] == 1;
+    self.isNativeWindow = [NSUserDefaults.cv_lcSharedDefaults integerForKey:@"LCMultitaskMode" ] == 1;
     
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
@@ -58,7 +58,7 @@
     NSExtensionItem *item = [NSExtensionItem new];
     NSMutableArray* bookmarks = [NSMutableArray array];
     NSMutableDictionary *userInfo = @{
-        @"hostUrlScheme": NSUserDefaults.lcAppUrlScheme,
+        @"hostUrlScheme": NSUserDefaults.cv_lcAppUrlScheme,
         @"selected": _bundleId,
         @"selectedContainer": _dataUUID,
         @"bookmarks": bookmarks,
@@ -66,7 +66,7 @@
     }.mutableCopy;
     
     NSString* launchAppUrlScheme = [NSUserDefaults.standardUserDefaults stringForKey:@"launchAppUrlScheme"];
-    [NSUserDefaults.lcUserDefaults removeObjectForKey:@"launchAppUrlScheme"];
+    [NSUserDefaults.cv_lcUserDefaults removeObjectForKey:@"launchAppUrlScheme"];
     if(launchAppUrlScheme) {
         [userInfo setValue:launchAppUrlScheme forKey:@"launchAppUrlScheme"];
     }

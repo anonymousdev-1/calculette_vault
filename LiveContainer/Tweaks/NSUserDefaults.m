@@ -14,7 +14,7 @@
 @import ObjectiveC;
 @import MachO;
 
-BOOL hook_return_false(void) {
+BOOL cvhook_return_false(void) {
     return NO;
 }
 
@@ -36,12 +36,12 @@ void NUDGuestHooksInit(void) {
     
 #if TARGET_OS_MACCATALYST || TARGET_OS_SIMULATOR
     // fix for macOS host
-    method_setImplementation(class_getInstanceMethod(NSClassFromString(@"CFPrefsPlistSource"), @selector(_isSharedInTheiOSSimulator)), (IMP)hook_return_false);
+    method_setImplementation(class_getInstanceMethod(NSClassFromString(@"CFPrefsPlistSource"), @selector(_isSharedInTheiOSSimulator)), (IMP)cvhook_return_false);
 #endif
 
     Class CFPrefsPlistSourceClass = NSClassFromString(@"CFPrefsPlistSource");
 
-    swizzle2(CFPrefsPlistSourceClass, @selector(initWithDomain:user:byHost:containerPath:containingPreferences:), CFPrefsPlistSource2.class, @selector(hook_initWithDomain:user:byHost:containerPath:containingPreferences:));
+    swizzle2(CFPrefsPlistSourceClass, @selector(initWithDomain:user:byHost:containerPath:containingPreferences:), CFPrefsPlistSource2.class, @selector(cvhook_initWithDomain:user:byHost:containerPath:containingPreferences:));
 #pragma clang diagnostic pop
     
     Class CFXPreferencesClass = NSClassFromString(@"_CFXPreferences");
@@ -61,18 +61,18 @@ void NUDGuestHooksInit(void) {
         uint64_t offset = (uint64_t)((void*)_CFPrefsCurrentAppIdentifierCache - (void*)coreFoundationHeader);
         saveCachedSymbol(@"__CFPrefsCurrentAppIdentifierCache", coreFoundationHeader, offset);
     }
-    [NSUserDefaults.lcUserDefaults _setIdentifier:(__bridge NSString*)CFStringCreateCopy(nil, *_CFPrefsCurrentAppIdentifierCache)];
-    *_CFPrefsCurrentAppIdentifierCache = (__bridge CFStringRef)NSUserDefaults.lcGuestAppId;
+    [NSUserDefaults.cv_lcUserDefaults _setIdentifier:(__bridge NSString*)CFStringCreateCopy(nil, *_CFPrefsCurrentAppIdentifierCache)];
+    *_CFPrefsCurrentAppIdentifierCache = (__bridge CFStringRef)NSUserDefaults.cv_lcGuestAppId;
 #else
     // FIXME: for now we skip overwriting _CFPrefsCurrentAppIdentifierCache on simulator, since there is no way to find private symbol
 #endif
     
     NSUserDefaults* newStandardUserDefaults = [[NSUserDefaults alloc] initWithSuiteName:@"whatever"];
-    [newStandardUserDefaults _setIdentifier:NSUserDefaults.lcGuestAppId];
+    [newStandardUserDefaults _setIdentifier:NSUserDefaults.cv_lcGuestAppId];
     NSUserDefaults.standardUserDefaults = newStandardUserDefaults;
 
 #if !TARGET_OS_SIMULATOR
-    NSString* selectedLanguage = NSUserDefaults.guestAppInfo[@"LCSelectedLanguage"];
+    NSString* selectedLanguage = NSUserDefaults.cv_guestAppInfo[@"LCSelectedLanguage"];
     if(selectedLanguage) {
         [newStandardUserDefaults setObject:@[selectedLanguage] forKey:@"AppleLanguages"];
         CFMutableArrayRef* _CFBundleUserLanguages = getCachedSymbol(@"__CFBundleUserLanguages", coreFoundationHeader);
@@ -117,13 +117,13 @@ bool isAppleIdentifier(NSString* identifier) {
 
 
 @implementation CFPrefsPlistSource2
--(id)hook_initWithDomain:(CFStringRef)domain user:(CFStringRef)user byHost:(bool)host containerPath:(CFStringRef)containerPath containingPreferences:(id)arg5 {
+-(id)cvhook_initWithDomain:(CFStringRef)domain user:(CFStringRef)user byHost:(bool)host containerPath:(CFStringRef)containerPath containingPreferences:(id)arg5 {
     if(isAppleIdentifier((__bridge NSString*)domain)) {
-        return [self hook_initWithDomain:domain user:user byHost:host containerPath:containerPath containingPreferences:arg5];
+        return [self cvhook_initWithDomain:domain user:user byHost:host containerPath:containerPath containingPreferences:arg5];
     }
     if(user == kCFPreferencesAnyUser) {
         user = kCFPreferencesCurrentUser;
     }
-    return [self hook_initWithDomain:domain user:user byHost:host containerPath:(__bridge CFStringRef)appContainerPath containingPreferences:arg5];
+    return [self cvhook_initWithDomain:domain user:user byHost:host containerPath:(__bridge CFStringRef)appContainerPath containingPreferences:arg5];
 }
 @end

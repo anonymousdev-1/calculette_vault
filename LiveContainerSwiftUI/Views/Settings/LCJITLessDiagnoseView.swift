@@ -359,7 +359,7 @@ struct LCJITLessDiagnoseView : View {
         
         if let fetchedAppGroupId = LCSharedUtils.appGroupID() {
             appGroupId = fetchedAppGroupId
-            if UserDefaults.sideStoreExist() {
+            if UserDefaults.cv_sideStoreExist() {
                 if fetchedAppGroupId == "group.com.SideStore.SideStore." + teamId {
                     appGroupIdColor = .green
                 } else {

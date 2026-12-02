@@ -71,7 +71,7 @@ final class LCStorageManagementModel: ObservableObject {
             allApps = apps
         }
         
-        if UserDefaults.sideStoreExist() {
+        if UserDefaults.cv_sideStoreExist() {
             allApps.append(LCAppModel(appInfo: BuiltInSideStoreAppInfo.shared))
         }
 

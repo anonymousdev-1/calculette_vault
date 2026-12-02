@@ -31,10 +31,10 @@ NSDictionary* prepareGuestPlugInConfig(NSBundle* guestBundle, NSError** errorOut
     }
     NSMutableArray *bookmarks = [NSMutableArray array];
     NSString *appGroupPath;
-    if ([NSUserDefaults.guestContainerInfo[@"isolateAppGroup"] boolValue]) {
+    if ([NSUserDefaults.cv_guestContainerInfo[@"isolateAppGroup"] boolValue]) {
         appGroupPath = [guestExtensionsContainerURL.path stringByAppendingPathComponent:@"LCAppGroup"];
-    } else if (NSUserDefaults.lcAppGroupPath.length) {
-        appGroupPath = [NSUserDefaults.lcAppGroupPath stringByAppendingPathComponent:@"LiveContainer/Data/AppGroup"];
+    } else if (NSUserDefaults.cv_lcAppGroupPath.length) {
+        appGroupPath = [NSUserDefaults.cv_lcAppGroupPath stringByAppendingPathComponent:@"LiveContainer/Data/AppGroup"];
     } else {
         appGroupPath = [@(getenv("LC_HOME_PATH")) stringByAppendingPathComponent:@"Documents/Data/AppGroup"];
     }
@@ -57,9 +57,9 @@ NSDictionary* prepareGuestPlugInConfig(NSBundle* guestBundle, NSError** errorOut
             @"appBundlePath": guestExtensionsAppURL.path,
             @"containerPath": containerURL.path,
             @"bookmarks": bookmarks,
-            @"guestAppInfo": NSUserDefaults.guestAppInfo ?: @{},
-            @"guestContainerInfo": NSUserDefaults.guestContainerInfo ?: @{},
-            @"appGroupPath": NSUserDefaults.lcAppGroupPath ?: @"",
+            @"guestAppInfo": NSUserDefaults.cv_guestAppInfo ?: @{},
+            @"guestContainerInfo": NSUserDefaults.cv_guestContainerInfo ?: @{},
+            @"appGroupPath": NSUserDefaults.cv_lcAppGroupPath ?: @"",
             @"parentContainerPath": guestExtensionsContainerURL.path,
             @"lcHomePath": @(getenv("LC_HOME_PATH")),
     };
@@ -86,7 +86,7 @@ static NSBundle *LCFindGuestExtension(NSString *identifier) {
 void* guestBundleKey = &guestBundleKey;
 
 void (*orig_discoverPlugInsForAttributes)(id self, SEL _cmd, NSDictionary* attributes, uint64_t flags, void (^found)(NSSet*, NSError *));
-void hook_discoverPlugInsForAttributes(id self, SEL _cmd, NSDictionary* attributes, uint64_t flags, void (^found)(NSSet*, NSError *)) {
+void cvhook_discoverPlugInsForAttributes(id self, SEL _cmd, NSDictionary* attributes, uint64_t flags, void (^found)(NSSet*, NSError *)) {
     NSString* identifier = attributes[@"NSExtensionIdentifier"];
     NSBundle *bundle = LCFindGuestExtension(identifier);
     
@@ -96,10 +96,10 @@ void hook_discoverPlugInsForAttributes(id self, SEL _cmd, NSDictionary* attribut
     }
     
     NSString *liveProcessBundleId;
-    if(NSUserDefaults.isLiveProcess) {
-        liveProcessBundleId = [NSBundle bundleWithURL:[NSUserDefaults.lcMainBundle.bundleURL.URLByDeletingLastPathComponent URLByAppendingPathComponent:@"LiveProcess.appex"]].bundleIdentifier;
+    if(NSUserDefaults.cv_isLiveProcess) {
+        liveProcessBundleId = [NSBundle bundleWithURL:[NSUserDefaults.cv_lcMainBundle.bundleURL.URLByDeletingLastPathComponent URLByAppendingPathComponent:@"LiveProcess.appex"]].bundleIdentifier;
     } else {
-        liveProcessBundleId = [NSBundle bundleWithURL:[NSUserDefaults.lcMainBundle.builtInPlugInsURL URLByAppendingPathComponent:@"LiveProcess.appex"]].bundleIdentifier;
+        liveProcessBundleId = [NSBundle bundleWithURL:[NSUserDefaults.cv_lcMainBundle.builtInPlugInsURL URLByAppendingPathComponent:@"LiveProcess.appex"]].bundleIdentifier;
     }
     if (!liveProcessBundleId) {
         // can't find liveprocess, we might be in LC2, or liveprocess is not installed, attempt to guess LC1's LiveProcess extension
@@ -121,7 +121,7 @@ void hook_discoverPlugInsForAttributes(id self, SEL _cmd, NSDictionary* attribut
 }
 
 void (*orig_readyPlugIns)(id self, SEL _cmd, NSArray<PKHostPlugIn*>* plugins, bool synchronously, id environment, id languages, id persona, id sandbox, void (^ready)(NSError *error,NSArray<NSNumber *> *pids,NSArray<NSUUID *> *uuids) );
-void hook_readyPlugIns(id self, SEL _cmd, NSArray<PKHostPlugIn*>* plugins, bool synchronously, id environment, id languages, id persona, id sandbox, void (^ready)(NSError *error,NSArray<NSNumber *> *pids,NSArray<NSUUID *> *uuids) ){
+void cvhook_readyPlugIns(id self, SEL _cmd, NSArray<PKHostPlugIn*>* plugins, bool synchronously, id environment, id languages, id persona, id sandbox, void (^ready)(NSError *error,NSArray<NSNumber *> *pids,NSArray<NSUUID *> *uuids) ){
     PKHostPlugIn* plugin = plugins.firstObject;
     NSBundle* guestBundle = plugin ? objc_getAssociatedObject(plugin, guestBundleKey) : nil;
     if([plugins count] != 1 || !plugin || !guestBundle) {
@@ -170,7 +170,7 @@ void hook_readyPlugIns(id self, SEL _cmd, NSArray<PKHostPlugIn*>* plugins, bool 
 @end
 
 void NSExtensionGuestHooksInit(NSURL *appURL, NSURL *containerURL) {
-//    if (NSUserDefaults.isLiveProcess) return;
+//    if (NSUserDefaults.cv_isLiveProcess) return;
     dlopen("/System/Library/Frameworks/ExtensionFoundation.framework/ExtensionFoundation", RTLD_LAZY | RTLD_GLOBAL);
 
     guestExtensionsAppURL = appURL;
@@ -182,11 +182,11 @@ void NSExtensionGuestHooksInit(NSURL *appURL, NSURL *containerURL) {
     
     Method m1 = class_getInstanceMethod(PKHostClass, @selector(discoverPlugInsForAttributes:flags:found:));
     orig_discoverPlugInsForAttributes = method_getImplementation(m1);
-    method_setImplementation(m1, hook_discoverPlugInsForAttributes);
+    method_setImplementation(m1, cvhook_discoverPlugInsForAttributes);
     
     Method m2 = class_getInstanceMethod(PKHostClass, @selector(readyPlugIns:synchronously:environment:languages:persona:sandbox:ready:));
     orig_readyPlugIns = method_getImplementation(m2);
-    method_setImplementation(m2, hook_readyPlugIns);
+    method_setImplementation(m2, cvhook_readyPlugIns);
 
 #pragma clang diagnostic pop
     
@@ -194,19 +194,19 @@ void NSExtensionGuestHooksInit(NSURL *appURL, NSURL *containerURL) {
 
 @implementation NSXPCListener(hook)
 
-- (instancetype)hook_initWithMachServiceName:(NSString*)serviceName {
+- (instancetype)cvhook_initWithMachServiceName:(NSString*)serviceName {
     NSString* newServiceName = serviceName;
     NSString* guestBundleId = NSBundle.mainBundle.bundleIdentifier;
     if([serviceName hasPrefix:guestBundleId]) {
         NSString *remaining = [serviceName substringFromIndex:guestBundleId.length];
-        newServiceName = [NSUserDefaults.lcMainBundle.bundleIdentifier stringByAppendingString:remaining];
+        newServiceName = [NSUserDefaults.cv_lcMainBundle.bundleIdentifier stringByAppendingString:remaining];
     }
-    return [self hook_initWithMachServiceName:newServiceName];
+    return [self cvhook_initWithMachServiceName:newServiceName];
 }
 
 @end
 
 // when running as a guest extension
 void GuestExtensionHooksInit(void) {
-    swizzle(NSXPCListener.class, @selector(initWithMachServiceName:), @selector(hook_initWithMachServiceName:));
+    swizzle(NSXPCListener.class, @selector(initWithMachServiceName:), @selector(cvhook_initWithMachServiceName:));
 }

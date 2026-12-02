@@ -302,7 +302,7 @@ struct LCDataManagementView : View {
         let fm = FileManager.default
 
         var allApps = sharedModel.apps + sharedModel.hiddenApps
-        if UserDefaults.sideStoreExist() {
+        if UserDefaults.cv_sideStoreExist() {
             allApps.append(LCAppModel(appInfo: BuiltInSideStoreAppInfo.shared))
         }
         

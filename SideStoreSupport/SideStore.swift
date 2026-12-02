@@ -12,7 +12,7 @@ import UserNotifications
 @available(iOS 17.0, *)
 func performIntentRefresh(identifier: String, mangledTypeName: String, intentProgress: Progress) async throws {
     intentProgress.totalUnitCount = 100
-    if UserDefaults.isSideStore() {
+    if UserDefaults.cv_isSideStore() {
         try await SideStoreIntentCaller.shared.callRefreshIntent(mangledTypeName: mangledTypeName)
     } else {
         RefreshHandler.shared.progress = intentProgress
@@ -112,7 +112,7 @@ class RefreshHandler: NSObject, RefreshServer {
                 "endpoint": listener.endpoint
             ]
 
-            guard let liveProcessURL = UserDefaults.lcMainBundle().builtInPlugInsURL?.appendingPathComponent("LiveProcess.appex"),
+            guard let liveProcessURL = UserDefaults.cv_lcMainBundle().builtInPlugInsURL?.appendingPathComponent("LiveProcess.appex"),
                   let liveProcessBundle = Bundle(url: liveProcessURL)
             else {
                 NSLog("Unable to locate LiveProcess bundle")

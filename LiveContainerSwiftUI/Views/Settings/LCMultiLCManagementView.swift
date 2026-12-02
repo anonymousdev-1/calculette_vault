@@ -117,7 +117,7 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
             reloadLaunchPriorityItems()
         }
         .alert("lc.settings.multiLCInstall".loc, isPresented: $installLC2Alert.show) {
-            if(UserDefaults.sideStoreExist()) {
+            if(UserDefaults.cv_sideStoreExist()) {
                 Button {
                     installLC2Alert.close(result: 2)
                 } label: {

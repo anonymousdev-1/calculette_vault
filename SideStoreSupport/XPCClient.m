@@ -33,11 +33,11 @@ void installSideStoreHooks(void);
 }
 
 + (void)load {
-    if(!NSUserDefaults.isSideStore) return;
+    if(!NSUserDefaults.cv_isSideStore) return;
     
     installSideStoreHooks();
     
-    if(!NSUserDefaults.isLiveProcess) return;
+    if(!NSUserDefaults.cv_isLiveProcess) return;
     
     handler = [PrivClass(LiveProcessSideStoreHandler) shared];
     installSideStoreNotificationHooks();

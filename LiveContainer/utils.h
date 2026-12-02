@@ -36,19 +36,19 @@ static inline void swizzleClassMethod(Class class, SEL originalAction, SEL swizz
 }
 
 @interface NSUserDefaults(LiveContainer)
-+ (instancetype)lcUserDefaults;
-+ (instancetype)lcSharedDefaults;
-+ (NSString *)lcAppGroupPath;
-+ (NSString *)lcAppUrlScheme;
-+ (NSBundle *)lcMainBundle;
-+ (NSDictionary *)guestAppInfo;
-+ (NSDictionary *)guestContainerInfo;
-+ (bool)isLiveProcess;
-+ (bool)isSharedApp;
-+ (NSString*)lcGuestAppId;
-+ (bool)isSideStore;
-+ (bool)sideStoreExist;
-+ (NSString*)lcLaunchURL;
++ (instancetype)cv_lcUserDefaults;
++ (instancetype)cv_lcSharedDefaults;
++ (NSString *)cv_lcAppGroupPath;
++ (NSString *)cv_lcAppUrlScheme;
++ (NSBundle *)cv_lcMainBundle;
++ (NSDictionary *)cv_guestAppInfo;
++ (NSDictionary *)cv_guestContainerInfo;
++ (bool)cv_isLiveProcess;
++ (bool)cv_isSharedApp;
++ (NSString*)cv_lcGuestAppId;
++ (bool)cv_isSideStore;
++ (bool)cv_sideStoreExist;
++ (NSString*)cv_lcLaunchURL;
 @end
 
 @interface NSDictionary(lc)

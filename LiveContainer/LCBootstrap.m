@@ -35,49 +35,49 @@ bool isSideStore = false;
 bool sideStoreExist = false;
 
 @implementation NSUserDefaults(LiveContainer)
-+ (instancetype)lcUserDefaults {
++ (instancetype)cv_lcUserDefaults {
     return lcUserDefaults;
 }
-+ (instancetype)lcSharedDefaults {
++ (instancetype)cv_lcSharedDefaults {
     if(!lcSharedDefaults) {
         lcSharedDefaults = [[NSUserDefaults alloc] initWithSuiteName: [LCSharedUtils appGroupID]];
     }
     return lcSharedDefaults;
 }
-+ (NSString *)lcAppGroupPath {
++ (NSString *)cv_lcAppGroupPath {
     return lcAppGroupPath;
 }
-+ (NSString *)lcAppUrlScheme {
++ (NSString *)cv_lcAppUrlScheme {
     return lcAppUrlScheme;
 }
-+ (NSBundle *)lcMainBundle {
++ (NSBundle *)cv_lcMainBundle {
     return lcMainBundle;
 }
-+ (NSDictionary *)guestAppInfo {
++ (NSDictionary *)cv_guestAppInfo {
     return guestAppInfo;
 }
 
-+ (NSDictionary *)guestContainerInfo {
++ (NSDictionary *)cv_guestContainerInfo {
     return guestContainerInfo;
 }
 
-+ (bool)isLiveProcess {
++ (bool)cv_isLiveProcess {
     return isLiveProcess;
 }
-+ (bool)isSharedApp {
++ (bool)cv_isSharedApp {
     return isSharedBundle;
 }
-+ (bool)isSideStore {
++ (bool)cv_isSideStore {
     return isSideStore;
 }
-+ (bool)sideStoreExist {
++ (bool)cv_sideStoreExist {
     return sideStoreExist;
 }
 
-+ (NSString*)lcGuestAppId {
++ (NSString*)cv_lcGuestAppId {
     return lcGuestAppId;
 }
-+ (NSString*)lcLaunchURL {
++ (NSString*)cv_lcLaunchURL {
     return lcLaunchURL;
 }
 @end
@@ -186,7 +186,7 @@ typedef struct {
     DyldConfig *dyldConfig;
 } DyldAPI;
 
-int hook__NSGetExecutablePath_overwriteExecPath(DyldAPI* dyldApiInstancePtr, char* newPath, uint32_t* bufsize) {
+int cvhook__NSGetExecutablePath_overwriteExecPath(DyldAPI* dyldApiInstancePtr, char* newPath, uint32_t* bufsize) {
     assert(dyldApiInstancePtr != 0);
     DyldConfig* dyldConfig = dyldApiInstancePtr->dyldConfig;
     assert(dyldConfig != 0);
@@ -224,7 +224,7 @@ void overwriteExecPath(const char *newExecPath) {
     // dyld4 stores executable path in a different place (iOS 15.0 +)
     // https://github.com/apple-oss-distributions/dyld/blob/ce1cc2088ef390df1c48a1648075bbd51c5bbc6a/dyld/DyldAPIs.cpp#L802
     int (*orig__NSGetExecutablePath)(void* dyldPtr, char* buf, uint32_t* bufsize);
-    performHookDyldApi("_NSGetExecutablePath", 2, (void**)&orig__NSGetExecutablePath, hook__NSGetExecutablePath_overwriteExecPath);
+    performHookDyldApi("_NSGetExecutablePath", 2, (void**)&orig__NSGetExecutablePath, cvhook__NSGetExecutablePath_overwriteExecPath);
     _NSGetExecutablePath((char*)newExecPath, NULL);
     // put the original function back
     performHookDyldApi("_NSGetExecutablePath", 2, (void**)&orig__NSGetExecutablePath, orig__NSGetExecutablePath);
@@ -352,6 +352,17 @@ static NSString* invokeAppMain(NSString *selectedApp, NSString *selectedContaine
 
     NSFileManager *fm = NSFileManager.defaultManager;
     NSString *docPath = [NSString stringWithFormat:@"%s/Documents", getenv("LC_HOME_PATH")];
+    // Nested LiveContainer support: an app installed inside a LiveContainer-based guest
+    // (e.g. Calculatrice running inside Note's) is launched directly by this host, using
+    // the guest's own Documents folder for its bundle, tweaks and data container.
+    NSString *nestedDocPath = [lcUserDefaults stringForKey:@"LCNestedDocPath"];
+    if (nestedDocPath) {
+        [lcUserDefaults removeObjectForKey:@"LCNestedDocPath"];
+        BOOL nestedIsDir = NO;
+        if (nestedDocPath.length && [fm fileExistsAtPath:nestedDocPath isDirectory:&nestedIsDir] && nestedIsDir) {
+            docPath = nestedDocPath;
+        }
+    }
     
     NSURL *appGroupFolder = nil;
     
@@ -604,7 +615,7 @@ static NSString* invokeAppMain(NSString *selectedApp, NSString *selectedContaine
         NSURLSCGuestHooksInit();
     }
     // ignore setting handler from guest app
-    litehook_rebind_symbol(LITEHOOK_REBIND_GLOBAL, NSSetUncaughtExceptionHandler, hook_do_nothing, nil);
+    litehook_rebind_symbol(LITEHOOK_REBIND_GLOBAL, NSSetUncaughtExceptionHandler, cvhook_do_nothing, nil);
     
     BOOL hookDlopen = !isSideStore && !isSharedBundle && LCSharedUtils.certificatePassword && isLiveProcess;
     DyldHooksInit([guestAppInfo[@"hideLiveContainer"] boolValue], hookDlopen, [guestAppInfo[@"spoofSDKVersion"] unsignedIntValue]);
@@ -746,15 +757,144 @@ static void exceptionHandler(NSException *exception) {
     }
 }
 
+#pragma mark - Nested LiveContainer support (Note's host <-> Calculatrice guest)
+
+// Exported so that a LiveContainer-based guest running inside this LiveContainer can ask the
+// host to launch one of its apps directly (one single LiveContainer layer = stable launch).
+__attribute__((visibility("default"))) __attribute__((used))
+int LCHostLaunchNestedApp(const char *bundleFolderName, const char *containerFolderName, const char *guestDocPath, const char *launchURL) {
+    if (!bundleFolderName || !bundleFolderName[0] || !lcUserDefaults) return 0;
+    @try {
+        [lcUserDefaults setObject:@(bundleFolderName) forKey:@"selected"];
+        if (containerFolderName && containerFolderName[0]) {
+            [lcUserDefaults setObject:@(containerFolderName) forKey:@"selectedContainer"];
+        } else {
+            [lcUserDefaults removeObjectForKey:@"selectedContainer"];
+        }
+        if (guestDocPath && guestDocPath[0]) {
+            [lcUserDefaults setObject:@(guestDocPath) forKey:@"LCNestedDocPath"];
+        } else {
+            [lcUserDefaults removeObjectForKey:@"LCNestedDocPath"];
+        }
+        if (launchURL && launchURL[0]) {
+            [lcUserDefaults setObject:@(launchURL) forKey:@"launchAppUrlScheme"];
+        }
+        [lcUserDefaults synchronize];
+        return [LCSharedUtils relaunchToGuestAppWithClassicMode:0] ? 1 : 0;
+    } @catch (NSException *e) {
+        NSLog(@"[LC] LCHostLaunchNestedApp failed: %@", e);
+        return 0;
+    }
+}
+
+// Lets a nested guest read the host's JIT-less certificate (its own app-group defaults are
+// redirected into its container by the host's NSUserDefaults hooks).
+__attribute__((visibility("default"))) __attribute__((used))
+CFTypeRef LCHostCopySharedDefaultsValue(const char *key) {
+    if (!key || !key[0]) return NULL;
+    @try {
+        id value = [lcSharedDefaults objectForKey:@(key)];
+        if (!value) value = [lcUserDefaults objectForKey:@(key)];
+        return value ? CFBridgingRetain(value) : NULL;
+    } @catch (NSException *e) {
+        return NULL;
+    }
+}
+
+static void LCNestedGuestImportHostCertificate(void) {
+    NSUserDefaults *target = lcSharedDefaults ?: lcUserDefaults;
+    if (!target || [target objectForKey:@"LCCertificatePassword"]) return;
+    NSArray<NSString *> *keys = @[@"LCCertificateData", @"LCCertificatePassword", @"LCCertificateUpdateDate"];
+    NSMutableDictionary *found = [NSMutableDictionary new];
+    CFTypeRef (*hostCopy)(const char *) = (CFTypeRef (*)(const char *))dlsym(RTLD_DEFAULT, "LCHostCopySharedDefaultsValue");
+    if (hostCopy && hostCopy != LCHostCopySharedDefaultsValue) {
+        for (NSString *key in keys) {
+            CFTypeRef v = hostCopy(key.UTF8String);
+            if (v) found[key] = CFBridgingRelease(v);
+        }
+    }
+    if (!found[@"LCCertificatePassword"] && lcAppGroupPath.length) {
+        NSString *groupID = [LCSharedUtils appGroupID];
+        NSString *plist = [lcAppGroupPath stringByAppendingPathComponent:[NSString stringWithFormat:@"Library/Preferences/%@.plist", groupID]];
+        NSDictionary *dict = [NSDictionary dictionaryWithContentsOfFile:plist];
+        for (NSString *key in keys) {
+            if (dict[key]) found[key] = dict[key];
+        }
+    }
+    if (found[@"LCCertificateData"] && found[@"LCCertificatePassword"]) {
+        for (NSString *key in found) {
+            [target setObject:found[key] forKey:key];
+        }
+        [target synchronize];
+    }
+}
+
+// Minimal startup when this LiveContainer is itself running as a guest inside another
+// LiveContainer: no auto-launch of a stale "selected" app, no shared-folder migration,
+// no SideStore / tweak injection. Only the UI is started; apps are launched by the host.
+static int LCNestedGuestMain(int argc, char *argv[]) {
+    setenv("LC_NESTED_GUEST", "1", 1);
+    @try {
+        [lcUserDefaults removeObjectForKey:@"selected"];
+        [lcUserDefaults removeObjectForKey:@"selectedContainer"];
+        [lcUserDefaults removeObjectForKey:@"launchAppUrlScheme"];
+        [lcUserDefaults removeObjectForKey:@"LCOpenSideStore"];
+        [lcUserDefaults removeObjectForKey:@"lastLaunchDataUUID"];
+        [lcUserDefaults removeObjectForKey:@"lastLaunchType"];
+        LCNestedGuestImportHostCertificate();
+    } @catch (NSException *e) {
+        NSLog(@"[LC] nested guest preparation failed: %@", e);
+    }
+    sideStoreExist = false;
+    isSideStore = false;
+    const char *tmp = getenv("TMPDIR");
+    if (tmp) {
+        [NSFileManager.defaultManager createDirectoryAtPath:@(tmp) withIntermediateDirectories:YES attributes:nil error:nil];
+    }
+    NSSetUncaughtExceptionHandler(&exceptionHandler);
+
+    // Prefer the UI framework that ships inside *this* bundle.
+    void *handle = NULL;
+    NSString *bundlePath = lcMainBundle.bundlePath;
+    if (bundlePath.length) {
+        NSString *ui = [bundlePath stringByAppendingPathComponent:@"Frameworks/LiveContainerSwiftUI.framework/LiveContainerSwiftUI"];
+        handle = dlopen(ui.fileSystemRepresentation, RTLD_LAZY);
+    }
+    if (!handle) {
+        handle = dlopen("@executable_path/Frameworks/LiveContainerSwiftUI.framework/LiveContainerSwiftUI", RTLD_LAZY);
+    }
+    if (!handle) {
+        const char *err = dlerror();
+        [lcUserDefaults setObject:[NSString stringWithFormat:@"Unable to load the interface: %s", err ? err : "unknown"] forKey:@"error"];
+        return 1;
+    }
+    int (*uiMain)(void) = (int (*)(void))dlsym(handle, "main");
+    if (!uiMain) return 1;
+    return uiMain();
+}
+
 int LiveContainerMain(int argc, char *argv[]) {
     lcMainBundle = [NSBundle mainBundle];
     lcUserDefaults = NSUserDefaults.standardUserDefaults;
     
     lcSharedDefaults = [[NSUserDefaults alloc] initWithSuiteName: [LCSharedUtils appGroupID]];
     lcAppUrlScheme = NSBundle.mainBundle.infoDictionary[@"CFBundleURLTypes"][0][@"CFBundleURLSchemes"][0];
-    lcAppGroupPath = [[NSFileManager.defaultManager containerURLForSecurityApplicationGroupIdentifier:[NSClassFromString(@"LCSharedUtils") appGroupID]] path];
+    NSString *ownGroupID = [LCSharedUtils appGroupID];
+    lcAppGroupPath = ownGroupID.length ? [[NSFileManager.defaultManager containerURLForSecurityApplicationGroupIdentifier:ownGroupID] path] : nil;
     isLiveProcess = [lcAppUrlScheme isEqualToString:@"liveprocess"];
+    {
+        // Running inside another LiveContainer? The host already exported LC_HOME_PATH and
+        // pointed HOME at our data container.
+        const char *preHome = getenv("LC_HOME_PATH");
+        const char *curHome = getenv("HOME");
+        if (!isLiveProcess && preHome && curHome && strcmp(preHome, curHome) != 0) {
+            return LCNestedGuestMain(argc, argv);
+        }
+    }
     setenv("LC_HOME_PATH", getenv("HOME"), 0);
+    // Tell LiveContainer-based guests (Calculatrice…) that this host can launch their apps.
+    setenv("LC_HOST_SUPPORTS_NESTED", "1", 1);
+    unsetenv("LC_NESTED_GUEST");
 
     NSString *selectedApp = [lcUserDefaults stringForKey:@"selected"];
     NSString *selectedContainer = [lcUserDefaults stringForKey:@"selectedContainer"];

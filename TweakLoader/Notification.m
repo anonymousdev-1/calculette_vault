@@ -13,8 +13,8 @@
 
 __attribute__((constructor))
 static void UNHooksInit(void) {
-    if(!NSUserDefaults.lcGuestAppId) return;
-    if([NSUserDefaults.guestAppInfo[@"fixLocalNotification"] boolValue] || NSUserDefaults.isSideStore) {
-        [UNUserNotificationCenter.currentNotificationCenter setBundleIdentifier:[NSUserDefaults.lcMainBundle bundleIdentifier]];
+    if(!NSUserDefaults.cv_lcGuestAppId) return;
+    if([NSUserDefaults.cv_guestAppInfo[@"fixLocalNotification"] boolValue] || NSUserDefaults.cv_isSideStore) {
+        [UNUserNotificationCenter.currentNotificationCenter setBundleIdentifier:[NSUserDefaults.cv_lcMainBundle bundleIdentifier]];
     }
 }

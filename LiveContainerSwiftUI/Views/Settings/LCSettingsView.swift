@@ -583,7 +583,7 @@ struct LCSettingsView: View {
     }
     
     func importCertificateFromSideStore() async {
-        if UserDefaults.sideStoreExist() {
+        if UserDefaults.cv_sideStoreExist() {
             if let ans = await certificateImportFromBuiltInSideStoreAlert.open(), ans {
                 let query: [String: Any] = [
                     kSecClass as String: kSecClassGenericPassword,

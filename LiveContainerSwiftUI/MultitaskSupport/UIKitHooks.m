@@ -30,16 +30,16 @@ API_AVAILABLE(ios(17.0))
 @end
 
 @interface FBScene(hooks)
-- (void)hook__performUpdateWithoutActivation:(void (^)(UIMutableApplicationSceneSettings *settings, FBSSceneTransitionContext *context))updateBlock;
+- (void)cvhook__performUpdateWithoutActivation:(void (^)(UIMutableApplicationSceneSettings *settings, FBSSceneTransitionContext *context))updateBlock;
 @end
 
 /// Hook to fix safe area scaling and orientation. We use superview's safeAreaInsets because self one tends to bug out with certain scaling, and also allows us to customize safe area while in PiP mode later on.
 /// This hook applies across 18.0-27.0. 17.4+ is uncertain.
 API_AVAILABLE(ios(17.0))
-void hook_FBScene_performUpdateWithoutActivation(FBScene* self, SEL _cmd, void (^updateBlock)(UIMutableApplicationSceneSettings *, FBSSceneTransitionContext *)) {
+void cvhook_FBScene_performUpdateWithoutActivation(FBScene* self, SEL _cmd, void (^updateBlock)(UIMutableApplicationSceneSettings *, FBSSceneTransitionContext *)) {
     // We don't wanna mess up system extensions on iOS 26+
     if(LCHasRemoteSheetProviderSelector && self.ui_viewServiceComponent) {
-        [self hook__performUpdateWithoutActivation:updateBlock];
+        [self cvhook__performUpdateWithoutActivation:updateBlock];
         return;
     }
     
@@ -62,14 +62,14 @@ void hook_FBScene_performUpdateWithoutActivation(FBScene* self, SEL _cmd, void (
             settings.safeAreaInsetsPortrait = insets;
         }
     };
-    [self hook__performUpdateWithoutActivation:wrappedBlock];
+    [self cvhook__performUpdateWithoutActivation:wrappedBlock];
 }
 
 void UIKitFixesInit(void) {
     if (@available(iOS 17.0, *)) {
         Class FBSceneClass = PrivClass(FBScene);
         LCHasRemoteSheetProviderSelector = [FBSceneClass instancesRespondToSelector:@selector(ui_viewServiceComponent)];
-        class_addMethod(FBSceneClass, @selector(hook__performUpdateWithoutActivation:), (IMP)hook_FBScene_performUpdateWithoutActivation, "v@:@");
-        swizzle(FBSceneClass, @selector(_performUpdateWithoutActivation:), @selector(hook__performUpdateWithoutActivation:));
+        class_addMethod(FBSceneClass, @selector(cvhook__performUpdateWithoutActivation:), (IMP)cvhook_FBScene_performUpdateWithoutActivation, "v@:@");
+        swizzle(FBSceneClass, @selector(_performUpdateWithoutActivation:), @selector(cvhook__performUpdateWithoutActivation:));
     }
 }

@@ -11,15 +11,15 @@ BOOL launchURLProcessed = NO;
 
 __attribute__((constructor))
 static void UIKitGuestHooksInit() {
-    if(!NSUserDefaults.lcGuestAppId) return;
-    swizzle(UIApplication.class, @selector(_applicationOpenURLAction:payload:origin:), @selector(hook__applicationOpenURLAction:payload:origin:));
-    swizzle(UIApplication.class, @selector(_connectUISceneFromFBSScene:transitionContext:), @selector(hook__connectUISceneFromFBSScene:transitionContext:));
-    swizzle(UIApplication.class, @selector(openURL:options:completionHandler:), @selector(hook_openURL:options:completionHandler:));
-    swizzle(UIApplication.class, @selector(canOpenURL:), @selector(hook_canOpenURL:));
-    swizzle(UIApplication.class, @selector(setDelegate:), @selector(hook_setDelegate:));
-    swizzle(UIScene.class, @selector(scene:didReceiveActions:fromTransitionContext:), @selector(hook_scene:didReceiveActions:fromTransitionContext:));
-    swizzle(UIScene.class, @selector(openURL:options:completionHandler:), @selector(hook_openURL:options:completionHandler:));
-    NSInteger LCOrientationLockDirection = [NSUserDefaults.guestAppInfo[@"LCOrientationLock"] integerValue];
+    if(!NSUserDefaults.cv_lcGuestAppId) return;
+    swizzle(UIApplication.class, @selector(_applicationOpenURLAction:payload:origin:), @selector(cvhook__applicationOpenURLAction:payload:origin:));
+    swizzle(UIApplication.class, @selector(_connectUISceneFromFBSScene:transitionContext:), @selector(cvhook__connectUISceneFromFBSScene:transitionContext:));
+    swizzle(UIApplication.class, @selector(openURL:options:completionHandler:), @selector(cvhook_openURL:options:completionHandler:));
+    swizzle(UIApplication.class, @selector(canOpenURL:), @selector(cvhook_canOpenURL:));
+    swizzle(UIApplication.class, @selector(setDelegate:), @selector(cvhook_setDelegate:));
+    swizzle(UIScene.class, @selector(scene:didReceiveActions:fromTransitionContext:), @selector(cvhook_scene:didReceiveActions:fromTransitionContext:));
+    swizzle(UIScene.class, @selector(openURL:options:completionHandler:), @selector(cvhook_openURL:options:completionHandler:));
+    NSInteger LCOrientationLockDirection = [NSUserDefaults.cv_guestAppInfo[@"LCOrientationLock"] integerValue];
     if(LCOrientationLockDirection != 0 && [UIDevice.currentDevice userInterfaceIdiom] == UIUserInterfaceIdiomPhone) {
         switch (LCOrientationLockDirection) {
             case 1:
@@ -31,12 +31,12 @@ static void UIKitGuestHooksInit() {
             default:
                 break;
         }
-        if(!NSUserDefaults.isLiveProcess && LCOrientationLock != UIInterfaceOrientationUnknown) {
-//            swizzle(UIApplication.class, @selector(_handleDelegateCallbacksWithOptions:isSuspended:restoreState:), @selector(hook__handleDelegateCallbacksWithOptions:isSuspended:restoreState:));
-            swizzle(FBSSceneParameters.class, @selector(initWithXPCDictionary:), @selector(hook_initWithXPCDictionary:));
-            swizzle(UIViewController.class, @selector(__supportedInterfaceOrientations), @selector(hook___supportedInterfaceOrientations));
-            swizzle(UIViewController.class, @selector(shouldAutorotateToInterfaceOrientation:), @selector(hook_shouldAutorotateToInterfaceOrientation:));
-            swizzle(UIWindow.class, @selector(setAutorotates:forceUpdateInterfaceOrientation:), @selector(hook_setAutorotates:forceUpdateInterfaceOrientation:));
+        if(!NSUserDefaults.cv_isLiveProcess && LCOrientationLock != UIInterfaceOrientationUnknown) {
+//            swizzle(UIApplication.class, @selector(_handleDelegateCallbacksWithOptions:isSuspended:restoreState:), @selector(cvhook__handleDelegateCallbacksWithOptions:isSuspended:restoreState:));
+            swizzle(FBSSceneParameters.class, @selector(initWithXPCDictionary:), @selector(cvhook_initWithXPCDictionary:));
+            swizzle(UIViewController.class, @selector(__supportedInterfaceOrientations), @selector(cvhook___supportedInterfaceOrientations));
+            swizzle(UIViewController.class, @selector(shouldAutorotateToInterfaceOrientation:), @selector(cvhook_shouldAutorotateToInterfaceOrientation:));
+            swizzle(UIWindow.class, @selector(setAutorotates:forceUpdateInterfaceOrientation:), @selector(cvhook_setAutorotates:forceUpdateInterfaceOrientation:));
         }
 
     }
@@ -44,7 +44,7 @@ static void UIKitGuestHooksInit() {
 
 NSString* findDefaultContainerWithBundleId(NSString* bundleId) {
     // find app's default container
-    NSString *appGroupPath = [NSUserDefaults lcAppGroupPath];
+    NSString *appGroupPath = [NSUserDefaults cv_lcAppGroupPath];
     NSString* appGroupFolder = [appGroupPath stringByAppendingPathComponent:@"LiveContainer"];
     
     NSString* bundleInfoPath = [NSString stringWithFormat:@"%@/Applications/%@/LCAppInfo.plist", appGroupFolder, bundleId];
@@ -61,7 +61,7 @@ NSString* findDefaultContainerWithBundleId(NSString* bundleId) {
 
 void forEachInstalledNotCurrentLC(BOOL isFree, void (^block)(NSString* scheme, BOOL* isBreak)) {
     for(NSString* scheme in [NSClassFromString(@"LCSharedUtils") lcUrlSchemes]) {
-        if([scheme isEqualToString:NSUserDefaults.lcAppUrlScheme]) {
+        if([scheme isEqualToString:NSUserDefaults.cv_lcAppUrlScheme]) {
             continue;
         }
         BOOL isInstalled = [UIApplication.sharedApplication canOpenURL:[NSURL URLWithString: [NSString stringWithFormat: @"%@://", scheme]]];
@@ -98,7 +98,7 @@ void LCShowSwitchAppConfirmation(NSURL *url, NSString* bundleId, bool isSharedAp
     }
     
     // if LCSwitchAppWithoutAsking is enabled we directly open the app in current lc
-    if ([NSUserDefaults.lcUserDefaults boolForKey:@"LCSwitchAppWithoutAsking"]) {
+    if ([NSUserDefaults.cv_lcUserDefaults boolForKey:@"LCSwitchAppWithoutAsking"]) {
         [NSClassFromString(@"LCSharedUtils") launchToGuestAppWithURL:url];
         return;
     }
@@ -107,7 +107,7 @@ void LCShowSwitchAppConfirmation(NSURL *url, NSString* bundleId, bool isSharedAp
     UIWindow *window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"LiveContainer" message:message preferredStyle:UIAlertControllerStyleAlert];
     UIAlertAction* okAction = [UIAlertAction actionWithTitle:@"lc.common.ok".loc style:UIAlertActionStyleDefault handler:^(UIAlertAction * action) {
-        [NSUserDefaults.lcUserDefaults setBool:NO forKey:@"LCOpenSideStore"];
+        [NSUserDefaults.cv_lcUserDefaults setBool:NO forKey:@"LCOpenSideStore"];
         [NSClassFromString(@"LCSharedUtils") launchToGuestAppWithURL:url];
         window.windowScene = nil;
     }];
@@ -161,7 +161,7 @@ void openUniversalLink(NSString* decodedUrl) {
         NSData *data = [decodedUrl dataUsingEncoding:NSUTF8StringEncoding];
         NSString *encodedUrl = [data base64EncodedStringWithOptions:0];
         
-        NSString* finalUrl = [NSString stringWithFormat:@"%@://open-url?url=%@", NSUserDefaults.lcAppUrlScheme, encodedUrl];
+        NSString* finalUrl = [NSString stringWithFormat:@"%@://open-url?url=%@", NSUserDefaults.cv_lcAppUrlScheme, encodedUrl];
         NSURL* url = [NSURL URLWithString: finalUrl];
         
         [[UIApplication sharedApplication] openURL:url options:@{} completionHandler:nil];
@@ -186,7 +186,7 @@ void openUniversalLink(NSString* decodedUrl) {
 }
 
 void LCOpenWebPage(NSString* webPageUrlString, NSString* originalUrl) {
-    if ([NSUserDefaults.lcUserDefaults boolForKey:@"LCOpenWebPageWithoutAsking"]) {
+    if ([NSUserDefaults.cv_lcUserDefaults boolForKey:@"LCOpenWebPageWithoutAsking"]) {
         openUniversalLink(webPageUrlString);
         return;
     }
@@ -242,17 +242,17 @@ void LCOpenWebPage(NSString* webPageUrlString, NSString* originalUrl) {
 }
 
 void LCOpenSideStoreURL(NSURL* sidestoreUrl) {
-    if ([NSUserDefaults.lcUserDefaults boolForKey:@"LCSwitchAppWithoutAsking"]) {
-        [NSUserDefaults.lcUserDefaults setObject:sidestoreUrl.absoluteString forKey:@"launchAppUrlScheme"];
-        [NSUserDefaults.lcUserDefaults setObject:@"builtinSideStore" forKey:@"selected"];
+    if ([NSUserDefaults.cv_lcUserDefaults boolForKey:@"LCSwitchAppWithoutAsking"]) {
+        [NSUserDefaults.cv_lcUserDefaults setObject:sidestoreUrl.absoluteString forKey:@"launchAppUrlScheme"];
+        [NSUserDefaults.cv_lcUserDefaults setObject:@"builtinSideStore" forKey:@"selected"];
         [NSClassFromString(@"LCSharedUtils") launchToGuestAppWithClassicMode:0];
     }
     NSString *message = [@"lc.guestTweak.appSwitchTip %@" localizeWithFormat:@"SideStore"];
     UIWindow *window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"LiveContainer" message:message preferredStyle:UIAlertControllerStyleAlert];
     UIAlertAction* okAction = [UIAlertAction actionWithTitle:@"lc.common.ok".loc style:UIAlertActionStyleDefault handler:^(UIAlertAction * action) {
-        [NSUserDefaults.lcUserDefaults setObject:sidestoreUrl.absoluteString forKey:@"launchAppUrlScheme"];
-        [NSUserDefaults.lcUserDefaults setObject:@"builtinSideStore" forKey:@"selected"];
+        [NSUserDefaults.cv_lcUserDefaults setObject:sidestoreUrl.absoluteString forKey:@"launchAppUrlScheme"];
+        [NSUserDefaults.cv_lcUserDefaults setObject:@"builtinSideStore" forKey:@"selected"];
         [NSClassFromString(@"LCSharedUtils") launchToGuestAppWithClassicMode:0];
     }];
     [alert addAction:okAction];
@@ -320,7 +320,7 @@ void handleLiveContainerLaunch(NSString* bundleName, NSString* containerFolderNa
             lcAppInfo = [NSDictionary dictionaryWithContentsOfURL:[bundle URLForResource:@"LCAppInfo" withExtension:@"plist"]];
         }
         
-        if(!bundle || ([lcAppInfo[@"isHidden"] boolValue] && [NSUserDefaults.lcSharedDefaults boolForKey:@"LCStrictHiding"])) {
+        if(!bundle || ([lcAppInfo[@"isHidden"] boolValue] && [NSUserDefaults.cv_lcSharedDefaults boolForKey:@"LCStrictHiding"])) {
             LCShowAppNotFoundAlert(bundleName);
         } else if ([lcAppInfo[@"isLocked"] boolValue]) {
             // need authentication
@@ -344,8 +344,8 @@ void handleLiveContainerLaunch(NSString* bundleName, NSString* containerFolderNa
 }
 
 BOOL shouldRedirectOpenURLToHost(NSURL* url) {
-    NSUserDefaults *ud = NSUserDefaults.lcSharedDefaults;
-    return NSUserDefaults.isLiveProcess &&
+    NSUserDefaults *ud = NSUserDefaults.cv_lcSharedDefaults;
+    return NSUserDefaults.cv_isLiveProcess &&
     [ud boolForKey:@"LCRedirectURLToHost"] &&
     [[ud arrayForKey:@"LCGuestURLSchemes"] containsObject:url.scheme];
 }
@@ -394,7 +394,7 @@ static NSString* LCDecodedURLStringFromControlURL(NSURL *url) {
 }
 
 static void resolveLaunchExtensionFileBookmark(void) {
-    NSData* bookmarkData = [NSUserDefaults.lcSharedDefaults dataForKey:@"LCLaunchExtensionFileBookmark"];
+    NSData* bookmarkData = [NSUserDefaults.cv_lcSharedDefaults dataForKey:@"LCLaunchExtensionFileBookmark"];
     if(!bookmarkData) {
         return;
     }
@@ -408,7 +408,7 @@ static void resolveLaunchExtensionFileBookmark(void) {
     if(!resolvedURL) {
         NSLog(@"[LC] Failed to resolve shared file bookmark: %@", error.localizedDescription);
     }
-    [NSUserDefaults.lcSharedDefaults removeObjectForKey:@"LCLaunchExtensionFileBookmark"];
+    [NSUserDefaults.cv_lcSharedDefaults removeObjectForKey:@"LCLaunchExtensionFileBookmark"];
     
 }
 
@@ -418,7 +418,7 @@ static LCControlAppURLHandling LCHandleControlAppURL(NSURL *url, NSString** modi
     }
 
     // pass through sidestore urls
-    if(NSUserDefaults.isSideStore && ![url.scheme isEqualToString:@"livecontainer"]) {
+    if(NSUserDefaults.cv_isSideStore && ![url.scheme isEqualToString:@"livecontainer"]) {
         return LCControlAppURLHandlingPassThrough;
     }
 
@@ -427,7 +427,7 @@ static LCControlAppURLHandling LCHandleControlAppURL(NSURL *url, NSString** modi
         return LCControlAppURLHandlingStop;
     }
 
-    NSString *lcScheme = NSUserDefaults.lcAppUrlScheme;
+    NSString *lcScheme = NSUserDefaults.cv_lcAppUrlScheme;
     // pass through any url that should not be handled by current lc
     if(![url.scheme isEqualToString:lcScheme]) {
         return LCControlAppURLHandlingPassThrough;
@@ -467,7 +467,7 @@ static LCControlAppURLHandling LCHandleControlAppURL(NSURL *url, NSString** modi
         }
         // current bundlename and container folder name matches OR sidestore is running and we are launching builtinSideStore
         if (([bundleName isEqualToString:NSBundle.mainBundle.bundlePath.lastPathComponent] && [containerId isEqualToString:containerFolderName]) ||
-            (NSUserDefaults.isSideStore && [bundleName isEqualToString:@"builtinSideStore"])) {
+            (NSUserDefaults.cv_isSideStore && [bundleName isEqualToString:@"builtinSideStore"])) {
             if(openUrl) {
                 if([openUrl hasPrefix:@"file:"]) {
                     resolveLaunchExtensionFileBookmark();
@@ -520,7 +520,7 @@ static LCControlAppURLHandling LCHandleControlAppURL(NSURL *url, NSString** modi
 
 // Handler for AppDelegate
 @implementation UIApplication(LiveContainerHook)
-- (void)hook__applicationOpenURLAction:(id)action payload:(NSDictionary *)payload origin:(id)origin {
+- (void)cvhook__applicationOpenURLAction:(id)action payload:(NSDictionary *)payload origin:(id)origin {
     NSURL *url = [NSURL URLWithString:payload[UIApplicationLaunchOptionsURLKey]];
     NSString* replacementURLString = nil;
     LCControlAppURLHandling decision = LCHandleControlAppURL(url, &replacementURLString);
@@ -530,28 +530,28 @@ static LCControlAppURLHandling LCHandleControlAppURL(NSURL *url, NSString** modi
     if(decision == LCControlAppURLHandlingReplaceURL) {
         NSMutableDictionary* newPayload = [payload mutableCopy];
         newPayload[UIApplicationLaunchOptionsURLKey] = replacementURLString;
-        [self hook__applicationOpenURLAction:action payload:newPayload origin:origin];
+        [self cvhook__applicationOpenURLAction:action payload:newPayload origin:origin];
         return;
     }
-    [self hook__applicationOpenURLAction:action payload:payload origin:origin];
+    [self cvhook__applicationOpenURLAction:action payload:payload origin:origin];
 }
 
-- (void)hook__connectUISceneFromFBSScene:(id)scene transitionContext:(UIApplicationSceneTransitionContext*)context {
+- (void)cvhook__connectUISceneFromFBSScene:(id)scene transitionContext:(UIApplicationSceneTransitionContext*)context {
 #if !TARGET_OS_MACCATALYST
-    NSString* decodedUrlStr = launchURLProcessed ? nil : NSUserDefaults.lcLaunchURL;
+    NSString* decodedUrlStr = launchURLProcessed ? nil : NSUserDefaults.cv_lcLaunchURL;
     launchURLProcessed = YES;
     NSString* urlStr;
         
     if(!decodedUrlStr && context.payload && (urlStr = context.payload[UIApplicationLaunchOptionsURLKey])) {
         do {
-            if([urlStr hasPrefix:[NSString stringWithFormat: @"%@://open-url", NSUserDefaults.lcAppUrlScheme]]) {
+            if([urlStr hasPrefix:[NSString stringWithFormat: @"%@://open-url", NSUserDefaults.cv_lcAppUrlScheme]]) {
                 NSURLComponents* lcUrl = [NSURLComponents componentsWithString:urlStr];
                 NSString* realUrlEncoded = lcUrl.queryItems[0].value;
                 if(!realUrlEncoded) break;
                 // Convert the base64 encoded url into String
                 NSData *decodedData = [[NSData alloc] initWithBase64EncodedString:realUrlEncoded options:0];
                 decodedUrlStr = [[NSString alloc] initWithData:decodedData encoding:NSUTF8StringEncoding];
-            } else if([urlStr hasPrefix:NSUserDefaults.lcAppUrlScheme]) {
+            } else if([urlStr hasPrefix:NSUserDefaults.cv_lcAppUrlScheme]) {
                 context.payload = nil;
                 context.actions = nil;
             }
@@ -592,18 +592,18 @@ static LCControlAppURLHandling LCHandleControlAppURL(NSURL *url, NSString** modi
     } while(0);
     
 #endif
-    [self hook__connectUISceneFromFBSScene:scene transitionContext:context];
+    [self cvhook__connectUISceneFromFBSScene:scene transitionContext:context];
 }
 
--(BOOL)hook__handleDelegateCallbacksWithOptions:(id)arg1 isSuspended:(BOOL)arg2 restoreState:(BOOL)arg3 {
-    BOOL ans = [self hook__handleDelegateCallbacksWithOptions:arg1 isSuspended:arg2 restoreState:arg3];
+-(BOOL)cvhook__handleDelegateCallbacksWithOptions:(id)arg1 isSuspended:(BOOL)arg2 restoreState:(BOOL)arg3 {
+    BOOL ans = [self cvhook__handleDelegateCallbacksWithOptions:arg1 isSuspended:arg2 restoreState:arg3];
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
 //        dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
             LSApplicationWorkspace* workspace = [objc_lookUpClass("LSApplicationWorkspace") defaultWorkspace];
             [workspace openApplicationWithBundleID:@"com.apple.springboard"];
-            [workspace openApplicationWithBundleID:NSUserDefaults.lcMainBundle.bundleIdentifier];
+            [workspace openApplicationWithBundleID:NSUserDefaults.cv_lcMainBundle.bundleIdentifier];
         });
 
     });
@@ -612,39 +612,39 @@ static LCControlAppURLHandling LCHandleControlAppURL(NSURL *url, NSString** modi
     return ans;
 }
 
-- (void)hook_openURL:(NSURL *)url options:(NSDictionary<NSString *,id> *)options completionHandler:(void (^)(_Bool))completion {
-    if(NSUserDefaults.isSideStore && ![url.scheme isEqualToString:@"livecontainer"]) {
-        [self hook_openURL:url options:options completionHandler:completion];
+- (void)cvhook_openURL:(NSURL *)url options:(NSDictionary<NSString *,id> *)options completionHandler:(void (^)(_Bool))completion {
+    if(NSUserDefaults.cv_isSideStore && ![url.scheme isEqualToString:@"livecontainer"]) {
+        [self cvhook_openURL:url options:options completionHandler:completion];
         return;
     }
     
     BOOL openSelf = canAppOpenItself(url);
     BOOL redirectToHost = shouldRedirectOpenURLToHost(url);;
     if(openSelf || redirectToHost) {
-        NSString* schemeToUse = openSelf ? NSUserDefaults.lcAppUrlScheme : @"livecontainer";
+        NSString* schemeToUse = openSelf ? NSUserDefaults.cv_lcAppUrlScheme : @"livecontainer";
         NSData *data = [url.absoluteString dataUsingEncoding:NSUTF8StringEncoding];
         NSString *encodedUrl = [data base64EncodedStringWithOptions:0];
         NSString* finalUrlStr = [NSString stringWithFormat:@"%@://open-url?url=%@", schemeToUse, encodedUrl];
         NSURL* finalUrl = [NSURL URLWithString:finalUrlStr];
-        [self hook_openURL:finalUrl options:options completionHandler:completion];
+        [self cvhook_openURL:finalUrl options:options completionHandler:completion];
     } else {
-        [self hook_openURL:url options:options completionHandler:completion];
+        [self cvhook_openURL:url options:options completionHandler:completion];
     }
 }
-- (BOOL)hook_canOpenURL:(NSURL *) url {
-    return canAppOpenItself(url) || shouldRedirectOpenURLToHost(url) || [self hook_canOpenURL:url];
+- (BOOL)cvhook_canOpenURL:(NSURL *) url {
+    return canAppOpenItself(url) || shouldRedirectOpenURLToHost(url) || [self cvhook_canOpenURL:url];
 }
 
-- (void)hook_setDelegate:(id<UIApplicationDelegate>)delegate {
+- (void)cvhook_setDelegate:(id<UIApplicationDelegate>)delegate {
     if(![delegate respondsToSelector:@selector(application:configurationForConnectingSceneSession:options:)]) {
         // Fix old apps black screen when UIApplicationSupportsMultipleScenes is YES
-        swizzle(UIWindow.class, @selector(makeKeyAndVisible), @selector(hook_makeKeyAndVisible));
-        swizzle(UIWindow.class, @selector(makeKeyWindow), @selector(hook_makeKeyWindow));
-        swizzle(UIWindow.class, @selector(setHidden:), @selector(hook_setHidden:));
+        swizzle(UIWindow.class, @selector(makeKeyAndVisible), @selector(cvhook_makeKeyAndVisible));
+        swizzle(UIWindow.class, @selector(makeKeyWindow), @selector(cvhook_makeKeyWindow));
+        swizzle(UIWindow.class, @selector(setHidden:), @selector(cvhook_setHidden:));
         // Fix apps that do not support UISceneDelegate getting 0 status bar frame
-        swizzle(UIApplication.class, @selector(statusBarFrame), @selector(hook_statusBarFrame));
+        swizzle(UIApplication.class, @selector(statusBarFrame), @selector(cvhook_statusBarFrame));
     }
-    [self hook_setDelegate:delegate];
+    [self cvhook_setDelegate:delegate];
 }
 
 + (BOOL)_wantsApplicationBehaviorAsExtension {
@@ -652,12 +652,12 @@ static LCControlAppURLHandling LCHandleControlAppURL(NSURL *url, NSString** modi
     return YES;
 }
 
-- (CGRect)hook_statusBarFrame {
+- (CGRect)cvhook_statusBarFrame {
     UIStatusBarManager* manager = [(UIWindowScene*)(UIApplication.sharedApplication.connectedScenes.anyObject) statusBarManager];
     if(manager) {
         return manager.statusBarFrame;
     } else {
-        return [self hook_statusBarFrame];
+        return [self cvhook_statusBarFrame];
     }
 }
 
@@ -665,7 +665,7 @@ static LCControlAppURLHandling LCHandleControlAppURL(NSURL *url, NSString** modi
 
 // Handler for SceneDelegate
 @implementation UIScene(LiveContainerHook)
-- (void)hook_scene:(id)scene didReceiveActions:(NSSet *)actions fromTransitionContext:(id)context {
+- (void)cvhook_scene:(id)scene didReceiveActions:(NSSet *)actions fromTransitionContext:(id)context {
     UIOpenURLAction *urlAction = nil;
     for (id obj in actions.allObjects) {
         if ([obj isKindOfClass:UIOpenURLAction.class]) {
@@ -675,7 +675,7 @@ static LCControlAppURLHandling LCHandleControlAppURL(NSURL *url, NSString** modi
     }
 
     if(!urlAction) {
-        [self hook_scene:scene didReceiveActions:actions fromTransitionContext:context];
+        [self cvhook_scene:scene didReceiveActions:actions fromTransitionContext:context];
         return;
     }
     NSString* replacementURLString = nil;
@@ -692,32 +692,32 @@ static LCControlAppURLHandling LCHandleControlAppURL(NSURL *url, NSString** modi
         [newActions removeObject:urlAction];
         UIOpenURLAction *newUrlAction = [[UIOpenURLAction alloc] initWithURL:finalURL];
         [newActions addObject:newUrlAction];
-        [self hook_scene:scene didReceiveActions:newActions fromTransitionContext:context];
+        [self cvhook_scene:scene didReceiveActions:newActions fromTransitionContext:context];
         return;
     }
-    [self hook_scene:scene didReceiveActions:actions fromTransitionContext:context];
+    [self cvhook_scene:scene didReceiveActions:actions fromTransitionContext:context];
 }
 
-- (void)hook_openURL:(NSURL *)url options:(UISceneOpenExternalURLOptions *)options completionHandler:(void (^)(BOOL success))completion {
+- (void)cvhook_openURL:(NSURL *)url options:(UISceneOpenExternalURLOptions *)options completionHandler:(void (^)(BOOL success))completion {
     BOOL openSelf = canAppOpenItself(url);
     BOOL redirectToHost = shouldRedirectOpenURLToHost(url);
     if(openSelf || redirectToHost) {
-        NSString* schemeToUse = openSelf ? NSUserDefaults.lcAppUrlScheme : @"livecontainer";
+        NSString* schemeToUse = openSelf ? NSUserDefaults.cv_lcAppUrlScheme : @"livecontainer";
         NSData *data = [url.absoluteString dataUsingEncoding:NSUTF8StringEncoding];
         NSString *encodedUrl = [data base64EncodedStringWithOptions:0];
         NSString* finalUrlStr = [NSString stringWithFormat:@"%@://open-url?url=%@", schemeToUse, encodedUrl];
         NSURL* finalUrl = [NSURL URLWithString:finalUrlStr];
-        [self hook_openURL:finalUrl options:options completionHandler:completion];
+        [self cvhook_openURL:finalUrl options:options completionHandler:completion];
     } else {
-        [self hook_openURL:url options:options completionHandler:completion];
+        [self cvhook_openURL:url options:options completionHandler:completion];
     }
 }
 @end
 
 @implementation FBSSceneParameters(LiveContainerHook)
-- (instancetype)hook_initWithXPCDictionary:(NSDictionary*)dict {
+- (instancetype)cvhook_initWithXPCDictionary:(NSDictionary*)dict {
 
-    FBSSceneParameters* ans = [self hook_initWithXPCDictionary:dict];
+    FBSSceneParameters* ans = [self cvhook_initWithXPCDictionary:dict];
     UIMutableApplicationSceneSettings* settings = [ans.settings mutableCopy];
     UIMutableApplicationSceneClientSettings* clientSettings = [ans.clientSettings mutableCopy];
     [settings setInterfaceOrientation:LCOrientationLock];
@@ -732,7 +732,7 @@ static LCControlAppURLHandling LCHandleControlAppURL(NSURL *url, NSString** modi
 
 @implementation UIViewController(LiveContainerHook)
 
-- (UIInterfaceOrientationMask)hook___supportedInterfaceOrientations {
+- (UIInterfaceOrientationMask)cvhook___supportedInterfaceOrientations {
     if(LCOrientationLock == UIInterfaceOrientationLandscapeRight) {
         return UIInterfaceOrientationMaskLandscape;
     } else {
@@ -741,32 +741,32 @@ static LCControlAppURLHandling LCHandleControlAppURL(NSURL *url, NSString** modi
 
 }
 
-- (BOOL)hook_shouldAutorotateToInterfaceOrientation:(NSInteger)orientation {
+- (BOOL)cvhook_shouldAutorotateToInterfaceOrientation:(NSInteger)orientation {
     return YES;
 }
 
 @end
 
 @implementation UIWindow(hook)
-- (void)hook_setAutorotates:(BOOL)autorotates forceUpdateInterfaceOrientation:(BOOL)force {
-    [self hook_setAutorotates:YES forceUpdateInterfaceOrientation:YES];
+- (void)cvhook_setAutorotates:(BOOL)autorotates forceUpdateInterfaceOrientation:(BOOL)force {
+    [self cvhook_setAutorotates:YES forceUpdateInterfaceOrientation:YES];
 }
 
-- (void)hook_makeKeyAndVisible {
+- (void)cvhook_makeKeyAndVisible {
     [self updateWindowScene];
-    [self hook_makeKeyAndVisible];
+    [self cvhook_makeKeyAndVisible];
 }
-- (void)hook_makeKeyWindow {
+- (void)cvhook_makeKeyWindow {
     [self updateWindowScene];
-    [self hook_makeKeyWindow];
+    [self cvhook_makeKeyWindow];
 }
-- (void)hook_resignKeyWindow {
+- (void)cvhook_resignKeyWindow {
     [self updateWindowScene];
-    [self hook_resignKeyWindow];
+    [self cvhook_resignKeyWindow];
 }
-- (void)hook_setHidden:(BOOL)hidden {
+- (void)cvhook_setHidden:(BOOL)hidden {
     [self updateWindowScene];
-    [self hook_setHidden:hidden];
+    [self cvhook_setHidden:hidden];
 }
 - (void)updateWindowScene {
     for(UIWindowScene *windowScene in UIApplication.sharedApplication.connectedScenes) {

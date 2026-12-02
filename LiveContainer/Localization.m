@@ -14,7 +14,7 @@
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         NSString *language = @"en";
-        NSString *path = [[NSUserDefaults lcMainBundle] pathForResource:language ofType:@"lproj"];
+        NSString *path = [[NSUserDefaults cv_lcMainBundle] pathForResource:language ofType:@"lproj"];
         enBundle = [NSBundle bundleWithPath:path];
     });
     return enBundle;
@@ -22,7 +22,7 @@
 
 // Instance method to return a localized string
 - (NSString *)localized {
-    NSString *message = [[NSUserDefaults lcMainBundle] localizedStringForKey:self value:@"" table:nil];
+    NSString *message = [[NSUserDefaults cv_lcMainBundle] localizedStringForKey:self value:@"" table:nil];
     
     if (![message isEqualToString:self]) {
         return message;

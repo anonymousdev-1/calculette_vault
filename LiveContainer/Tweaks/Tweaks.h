@@ -34,4 +34,4 @@ void saveCachedSymbol(NSString* symbolName, struct mach_header_64* header, uint6
 void* dlopen_nolock(const char *path, int mode);
 void bypass_linkedit_checks(void (^block)(void));
 
-static void hook_do_nothing(void) {}
+static void cvhook_do_nothing(void) {}

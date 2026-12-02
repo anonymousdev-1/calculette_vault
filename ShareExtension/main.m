@@ -31,7 +31,7 @@ static Class _LSOpenConfigurationClass;
     if([scheme isEqualToString:@"livecontainer"] || [scheme isEqualToString:@"sidestore"]) {
         bundleIdToLaunch = NSBundle.mainBundle.bundleIdentifier.stringByDeletingPathExtension;
     } else {
-        bundleIdToLaunch = [NSUserDefaults.lcSharedDefaults stringForKey:[NSString stringWithFormat:@"LCBundleID.%@", scheme]];
+        bundleIdToLaunch = [NSUserDefaults.cv_lcSharedDefaults stringForKey:[NSString stringWithFormat:@"LCBundleID.%@", scheme]];
     }
 
     __block BOOL success = NO;
@@ -84,12 +84,12 @@ static void init(void) {
 }
 
 @interface NSUserDefaults(ShareExtension)
-+ (NSBundle*)lcMainBundle;
++ (NSBundle*)cv_lcMainBundle;
 @end
 
 @implementation NSUserDefaults(ShareExtension)
 
-+ (NSBundle*)lcMainBundle {
++ (NSBundle*)cv_lcMainBundle {
     return lcMainBundle;
 }
 
