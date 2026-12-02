@@ -25,17 +25,17 @@
 
 ## 📸 Screenshots / Captures
 
-| Calculator (light) | Calculator (dark) | Setup: app code | Setup: admin code |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/01-calculator-light.png" width="200"/> | <img src="docs/screenshots/02-calculator-dark.png" width="200"/> | <img src="docs/screenshots/03-onboarding-app-code.png" width="200"/> | <img src="docs/screenshots/04-onboarding-admin-code.png" width="200"/> |
-
-| Administration | Hidden app | Certificate | Language |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/05-admin.png" width="200"/> | <img src="docs/screenshots/06-hidden-app.png" width="200"/> | <img src="docs/screenshots/07-certificate.png" width="200"/> | <img src="docs/screenshots/08-language.png" width="200"/> |
-
-| Inside Note's | iPad | iPad landscape |
+| Decoy calculator<br>Calculatrice leurre | Step 1 — App Code<br>Étape 1 — Code App | Step 2 — Admin Code<br>Étape 2 — Code Admin |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/09-nested-in-notes.png" width="200"/> | <img src="docs/screenshots/10-ipad.png" width="200"/> | <img src="docs/screenshots/11-ipad-landscape.png" width="200"/> |
+| <img src="docs/screenshots/01-calculator.png" width="250"/> | <img src="docs/screenshots/02-app-code.png" width="250"/> | <img src="docs/screenshots/03-admin-code.png" width="250"/> |
+
+| Administration | Hidden app<br>App masquée | Certificate<br>Certificat |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/04-admin.png" width="250"/> | <img src="docs/screenshots/05-hidden-app.png" width="250"/> | <img src="docs/screenshots/06-certificate.png" width="250"/> |
+
+| Theme & extensions<br>Thème & extensions | Codes must differ<br>Codes différents | Support<br>Soutien |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/07-theme-extensions.png" width="250"/> | <img src="docs/screenshots/08-codes-different.png" width="250"/> | <img src="docs/screenshots/09-support.png" width="250"/> |
 
 ---
 
