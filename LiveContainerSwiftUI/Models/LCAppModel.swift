@@ -245,7 +245,9 @@ class LCAppModel: ObservableObject, Hashable {
         let currentDataFolder = containerFolderName ?? uiSelectedContainer?.folderName
         
         let classicMode = appInfo.defaultClassicMode
-        let multitask = classicMode == 0 ? (multitask ?? shouldLaunchInMultitaskMode) : false
+        // Inside Note's (nested LiveContainer) the host performs the launch: no multitask / JIT paths.
+        let isNestedGuest = LCSharedUtils.isNestedGuest()
+        let multitask = (classicMode == 0 && !isNestedGuest) ? (multitask ?? shouldLaunchInMultitaskMode) : false
         
         if MultitaskManager.isMultitasking() || multitask,
            let currentDataFolder {
@@ -351,6 +353,9 @@ class LCAppModel: ObservableObject, Hashable {
 #if targetEnvironment(simulator)
         jitNeeded = false
 #endif
+        if isNestedGuest {
+            jitNeeded = false
+        }
         if jitNeeded {
             if multitask, #available(iOS 17.4, *) {
                 try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in

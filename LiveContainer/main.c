@@ -11,8 +11,8 @@ int LiveContainerMainC(int argc, char *argv[], char *envp[]) {
 
     int (*lcMain)(int argc, char *argv[], char *envp[]) = 0;
     
-    if (!home) {
-        abort();
+    if (!home || !home[0]) {
+        goto loadlc;
     }
     char path[PATH_MAX];
     snprintf(path, sizeof(path), "%s/Library/preloadLibraries.txt", home);
@@ -35,6 +35,14 @@ int LiveContainerMainC(int argc, char *argv[], char *envp[]) {
     
 loadlc:
     lcShared = dlopen("@executable_path/Frameworks/LiveContainerShared.framework/LiveContainerShared", RTLD_LAZY|RTLD_GLOBAL);
+    if (!lcShared) {
+        fprintf(stderr, "LiveContainer: unable to load LiveContainerShared: %s\n", dlerror());
+        return 1;
+    }
     lcMain = dlsym(lcShared, "LiveContainerMain");
+    if (!lcMain) {
+        fprintf(stderr, "LiveContainer: LiveContainerMain symbol missing\n");
+        return 1;
+    }
     __attribute__((musttail)) return lcMain(argc, argv, envp);
 }

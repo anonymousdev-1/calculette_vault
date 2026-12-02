@@ -37,7 +37,7 @@ static inline void swizzleClassMethod(Class class, SEL originalAction, SEL swizz
 
 @interface NSUserDefaults(LiveContainer)
 + (instancetype)cv_lcUserDefaults;
-+ (instancetype)cv_lcSharedDefaults;
++ (instancetype)cv_lcSharedDefaults NS_SWIFT_NAME(lcShared());
 + (NSString *)cv_lcAppGroupPath;
 + (NSString *)cv_lcAppUrlScheme;
 + (NSBundle *)cv_lcMainBundle;

@@ -11,6 +11,13 @@
 static NSURL *guestExtensionsAppURL;
 static NSURL *guestExtensionsContainerURL;
 
+static NSString *LCGuestSafeHomePath(void) {
+    const char *home = getenv("LC_HOME_PATH");
+    if (!home || !home[0]) home = getenv("HOME");
+    if (home && home[0]) return @(home);
+    return NSHomeDirectory() ?: @"";
+}
+
 static NSError *LCGuestExtensionError(NSString *message) {
     return [NSError errorWithDomain:@"LCGuestExtension" code:1 userInfo:@{NSLocalizedDescriptionKey: message}];
 }
@@ -36,7 +43,7 @@ NSDictionary* prepareGuestPlugInConfig(NSBundle* guestBundle, NSError** errorOut
     } else if (NSUserDefaults.cv_lcAppGroupPath.length) {
         appGroupPath = [NSUserDefaults.cv_lcAppGroupPath stringByAppendingPathComponent:@"LiveContainer/Data/AppGroup"];
     } else {
-        appGroupPath = [@(getenv("LC_HOME_PATH")) stringByAppendingPathComponent:@"Documents/Data/AppGroup"];
+        appGroupPath = [LCGuestSafeHomePath() stringByAppendingPathComponent:@"Documents/Data/AppGroup"];
     }
     if (!error) [fm createDirectoryAtPath:appGroupPath withIntermediateDirectories:YES attributes:nil error:&error];
     if (!error) {
@@ -61,7 +68,7 @@ NSDictionary* prepareGuestPlugInConfig(NSBundle* guestBundle, NSError** errorOut
             @"guestContainerInfo": NSUserDefaults.cv_guestContainerInfo ?: @{},
             @"appGroupPath": NSUserDefaults.cv_lcAppGroupPath ?: @"",
             @"parentContainerPath": guestExtensionsContainerURL.path,
-            @"lcHomePath": @(getenv("LC_HOME_PATH")),
+            @"lcHomePath": LCGuestSafeHomePath(),
     };
 
     return envelope;

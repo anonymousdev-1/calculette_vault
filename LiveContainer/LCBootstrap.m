@@ -528,7 +528,7 @@ static NSString* invokeAppMain(NSString *selectedApp, NSString *selectedContaine
     
     NSString *newTmpPath = [newHomePath stringByAppendingPathComponent:@"tmp"];
     remove(newTmpPath.UTF8String);
-    symlink(getenv("TMPDIR"), newTmpPath.UTF8String);
+    if (getenv("TMPDIR")) symlink(getenv("TMPDIR"), newTmpPath.UTF8String);
     
     if([guestAppInfo[@"doSymlinkInbox"] boolValue]) {
         NSString* inboxSymlinkPath = [NSString stringWithFormat:@"%s/%@-Inbox", getenv("TMPDIR"), [appBundle bundleIdentifier]];
@@ -891,7 +891,13 @@ int LiveContainerMain(int argc, char *argv[]) {
             return LCNestedGuestMain(argc, argv);
         }
     }
-    setenv("LC_HOME_PATH", getenv("HOME"), 0);
+    if (!getenv("HOME") || !getenv("HOME")[0]) {
+        NSString *fallbackHome = NSHomeDirectory();
+        if (fallbackHome.length) setenv("HOME", fallbackHome.fileSystemRepresentation, 1);
+    }
+    if (getenv("HOME")) {
+        setenv("LC_HOME_PATH", getenv("HOME"), 0);
+    }
     // Tell LiveContainer-based guests (Calculatrice…) that this host can launch their apps.
     setenv("LC_HOST_SUPPORTS_NESTED", "1", 1);
     unsetenv("LC_NESTED_GUEST");
@@ -950,7 +956,9 @@ int LiveContainerMain(int argc, char *argv[]) {
         }
     }
     // in case some weird apps remove the tmp folder
-    [NSFileManager.defaultManager createDirectoryAtPath:@(getenv("TMPDIR")) withIntermediateDirectories:YES attributes:nil error:nil];
+    if (getenv("TMPDIR")) {
+        [NSFileManager.defaultManager createDirectoryAtPath:@(getenv("TMPDIR")) withIntermediateDirectories:YES attributes:nil error:nil];
+    }
     
     if([selectedApp isEqualToString:@"ui"]) {
         selectedApp = nil;
@@ -1072,7 +1080,12 @@ int LiveContainerMain(int argc, char *argv[]) {
     }
     
     void *LiveContainerSwiftUIHandle = dlopen("@executable_path/Frameworks/LiveContainerSwiftUI.framework/LiveContainerSwiftUI", RTLD_LAZY);
-    NSCAssert(LiveContainerSwiftUIHandle, @"%s", dlerror());
+    if (!LiveContainerSwiftUIHandle) {
+        NSLog(@"[LC] LiveContainerSwiftUI dlopen failed: %s, retrying with bundle path", dlerror());
+        NSString *uiPath = [NSBundle.mainBundle.privateFrameworksPath stringByAppendingPathComponent:@"LiveContainerSwiftUI.framework/LiveContainerSwiftUI"];
+        if (uiPath.length) LiveContainerSwiftUIHandle = dlopen(uiPath.fileSystemRepresentation, RTLD_LAZY);
+        if (!LiveContainerSwiftUIHandle) NSLog(@"[LC] LiveContainerSwiftUI still unavailable: %s", dlerror());
+    }
     
     if(sideStoreExist) {
         void* sideStoreHandle = dlopen("@executable_path/Frameworks/SideStoreSupport.framework/SideStoreSupport", RTLD_LAZY);
