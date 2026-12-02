@@ -75,7 +75,7 @@ struct LCSettingsView: View {
     let storeName = LCUtils.getStoreName()
     
     init() {
-        _certificateDataFound = State(initialValue: LCSharedUtils.certificatePassword() != nil)
+        _certificateDataFound = State(initialValue: CVCertificateStore.certificatePassword() != nil)
         _store = State(initialValue: LCUtils.store())
     }
     
@@ -513,7 +513,7 @@ struct LCSettingsView: View {
         }
         
         // 3. Read "certPassword" from UserDefaults and save to pass.txt in Documents
-        if let certPassword = LCSharedUtils.certificatePassword() {
+        if let certPassword = CVCertificateStore.certificatePassword() {
             let passwordFileURL = documentsURL.appendingPathComponent("pass.txt")
             do {
                 try certPassword.write(to: passwordFileURL, atomically: true, encoding: .utf8)
@@ -574,7 +574,7 @@ struct LCSettingsView: View {
             return
         }
 
-        LCSharedUtils.storeCertificate(data: certificateData, password: certificatePassword)
+        CVCertificateStore.storeCertificate(data: certificateData, password: certificatePassword)
         certificateDataFound = true
 
         UserDefaults.standard.set(LCSharedUtils.appGroupID(), forKey: "LCAppGroupID")
@@ -651,7 +651,7 @@ struct LCSettingsView: View {
         await UIApplication.shared.open(url)
     }
     func onSideStoreCertificateCallback(certificateData: Data, password: String) {
-        LCSharedUtils.storeCertificate(data: certificateData, password: password)
+        CVCertificateStore.storeCertificate(data: certificateData, password: password)
         certificateDataFound = true
     }
     
@@ -660,7 +660,7 @@ struct LCSettingsView: View {
             return
         }
 
-        LCSharedUtils.removeStoredCertificate()
+        CVCertificateStore.removeStoredCertificate()
         certificateDataFound = false
 
         UserDefaults.standard.set(nil, forKey: "LCAppGroupID")

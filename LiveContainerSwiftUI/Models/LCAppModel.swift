@@ -246,7 +246,7 @@ class LCAppModel: ObservableObject, Hashable {
         
         let classicMode = appInfo.defaultClassicMode
         // Inside Note's (nested LiveContainer) the host performs the launch: no multitask / JIT paths.
-        let isNestedGuest = LCSharedUtils.isNestedGuest()
+        let isNestedGuest = CVCertificateStore.isNestedGuest()
         let multitask = (classicMode == 0 && !isNestedGuest) ? (multitask ?? shouldLaunchInMultitaskMode) : false
         
         if MultitaskManager.isMultitasking() || multitask,

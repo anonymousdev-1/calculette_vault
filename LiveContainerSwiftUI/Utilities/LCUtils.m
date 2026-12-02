@@ -24,7 +24,7 @@
 #pragma mark Certificate & password
 
 + (NSData *)certificateData {
-    return [LCSharedUtils certificateDataResolved];
+    return [CVCertificateStore certificateData];
 }
 
 
@@ -139,7 +139,7 @@
 
     NSLog(@"[LC] starting signing...");
     
-    NSProgress* ans = [NSClassFromString(@"ZSigner") signWithAppPath:[path path] bundleId:NSBundle.mainBundle.bundleIdentifier cert:self.certificateData pass:LCSharedUtils.certificatePassword completionHandler:completionHandler];
+    NSProgress* ans = [NSClassFromString(@"ZSigner") signWithAppPath:[path path] bundleId:NSBundle.mainBundle.bundleIdentifier cert:self.certificateData pass:CVCertificateStore.certificatePassword completionHandler:completionHandler];
     
     return ans;
 }
@@ -157,7 +157,7 @@
     }
     
     return [NSClassFromString(@"ZSigner") signMachOPathArr:paths bundleId:NSBundle.mainBundle.bundleIdentifier cert:self.certificateData
-                                                      pass:LCSharedUtils.certificatePassword completionHandler:completionHandler];
+                                                      pass:CVCertificateStore.certificatePassword completionHandler:completionHandler];
 }
 
 + (NSString*)getCertTeamIdWithKeyData:(NSData*)keyData password:(NSString*)password {
@@ -177,7 +177,7 @@
         return -6;
     }
     [self loadStoreFrameworksWithError2:&error];
-    int ans = [NSClassFromString(@"ZSigner") checkCert:certData pass:[LCSharedUtils certificatePassword] completionHandler:completionHandler];
+    int ans = [NSClassFromString(@"ZSigner") checkCert:certData pass:[CVCertificateStore certificatePassword] completionHandler:completionHandler];
     return ans;
 }
 
@@ -459,5 +459,115 @@
     return [url bookmarkDataWithOptions:(1<<11) includingResourceValuesForKeys:0 relativeToURL:0 error:0];
 }
 
+
+@end
+
+#pragma mark - CVCertificateStore
+
+@implementation CVCertificateStore
+
++ (BOOL)isNestedGuest {
+    return getenv("LC_NESTED_GUEST") != NULL;
+}
+
++ (NSString *)cv_groupID {
+    NSString *groupID = nil;
+    @try { groupID = [LCSharedUtils appGroupID]; } @catch (NSException *e) {}
+    if (!groupID.length || [groupID isEqualToString:@"Unknown"]) return nil;
+    return groupID;
+}
+
++ (NSArray<NSUserDefaults *> *)cv_stores {
+    NSMutableArray<NSUserDefaults *> *stores = [NSMutableArray new];
+    @try {
+        if ([NSUserDefaults respondsToSelector:@selector(cv_lcSharedDefaults)]) {
+            NSUserDefaults *shared = NSUserDefaults.cv_lcSharedDefaults;
+            if ([shared isKindOfClass:NSUserDefaults.class]) [stores addObject:shared];
+        }
+    } @catch (NSException *e) {}
+    NSString *groupID = [self cv_groupID];
+    if (groupID) {
+        NSUserDefaults *suite = [[NSUserDefaults alloc] initWithSuiteName:groupID];
+        if (suite) [stores addObject:suite];
+    }
+    [stores addObject:NSUserDefaults.standardUserDefaults];
+    return stores;
+}
+
++ (NSDictionary *)hostCertificatePair {
+    if (![self isNestedGuest]) return nil;
+    // The host (Note's) image is loaded first, so RTLD_DEFAULT resolves to the host's export.
+    CFTypeRef (*hostCopy)(const char *) = (CFTypeRef (*)(const char *))dlsym(RTLD_DEFAULT, "LCHostCopySharedDefaultsValue");
+    if (!hostCopy) return nil;
+    id data = nil, pass = nil;
+    @try {
+        CFTypeRef d = hostCopy("LCCertificateData");
+        CFTypeRef p = hostCopy("LCCertificatePassword");
+        data = d ? CFBridgingRelease(d) : nil;
+        pass = p ? CFBridgingRelease(p) : nil;
+    } @catch (NSException *e) { return nil; }
+    if ([data isKindOfClass:NSData.class] && [(NSData *)data length] > 0 && [pass isKindOfClass:NSString.class]) {
+        return @{@"data": data, @"password": pass};
+    }
+    return nil;
+}
+
++ (NSDictionary *)cv_localPair {
+    for (NSUserDefaults *nud in [self cv_stores]) {
+        id data = [nud objectForKey:@"LCCertificateData"];
+        id pass = [nud objectForKey:@"LCCertificatePassword"];
+        if ([data isKindOfClass:NSData.class] && [(NSData *)data length] > 0 && [pass isKindOfClass:NSString.class]) {
+            return @{@"data": data, @"password": pass};
+        }
+    }
+    return nil;
+}
+
++ (NSDictionary *)certificatePair {
+    // Data and password always come from the SAME store so ZSign never gets a mismatched pair.
+    NSDictionary *local = [self cv_localPair];
+    if ([self isNestedGuest]) {
+        NSDictionary *host = [self hostCertificatePair];
+        if (host) return host;
+    }
+    return local;
+}
+
++ (NSData *)certificateData {
+    return [self certificatePair][@"data"];
+}
+
++ (NSString *)certificatePassword {
+    return [self certificatePair][@"password"];
+}
+
++ (void)storeCertificateData:(NSData *)data password:(NSString *)password {
+    if (!data.length) return;
+    NSString *pwd = password ?: @"";
+    NSDate *now = [NSDate date];
+    for (NSUserDefaults *nud in [self cv_stores]) {
+        @try {
+            [nud setObject:data forKey:@"LCCertificateData"];
+            [nud setObject:pwd forKey:@"LCCertificatePassword"];
+            [nud setObject:now forKey:@"LCCertificateUpdateDate"];
+        } @catch (NSException *e) {}
+    }
+    NSString *groupID = [self cv_groupID];
+    if (groupID) [NSUserDefaults.standardUserDefaults setObject:groupID forKey:@"LCAppGroupID"];
+}
+
++ (void)removeStoredCertificate {
+    for (NSUserDefaults *nud in [self cv_stores]) {
+        @try {
+            [nud removeObjectForKey:@"LCCertificateData"];
+            [nud removeObjectForKey:@"LCCertificatePassword"];
+            [nud removeObjectForKey:@"LCCertificateUpdateDate"];
+        } @catch (NSException *e) {}
+    }
+}
+
++ (BOOL)isCertificateFromHost {
+    return [self hostCertificatePair] != nil;
+}
 
 @end

@@ -138,7 +138,7 @@ struct ModernTweakFolderScreen: View {
         .navigationTitle(isRoot ? "Tweaks" : baseUrl.lastPathComponent)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                if !isTweakSigning && LCSharedUtils.certificatePassword() != nil {
+                if !isTweakSigning && CVCertificateStore.certificatePassword() != nil {
                     Button {
                         Task { await signAllTweaks() }
                     } label: {

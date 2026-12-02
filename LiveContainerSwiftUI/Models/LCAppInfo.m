@@ -370,7 +370,7 @@
         [self save];
     }
 
-    if (!LCSharedUtils.certificatePassword || self.is32bit || self.dontSign) {
+    if (!CVCertificateStore.certificatePassword || self.is32bit || self.dontSign) {
         [NSUserDefaults.standardUserDefaults removeObjectForKey:@"SigningInProgress"];
         completetionHandler(YES, nil);
         return;

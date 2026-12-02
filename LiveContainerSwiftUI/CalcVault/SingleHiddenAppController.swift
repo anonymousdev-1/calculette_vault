@@ -53,7 +53,7 @@ final class SingleHiddenAppController: ObservableObject, LCAppModelDelegate {
         app.delegate = self
 
         // Calculatrice running inside Note's (nested LiveContainer): the host launches the app.
-        if LCSharedUtils.isNestedGuest() && !LCSharedUtils.nestedHostCanLaunchApps() {
+        if CVCertificateStore.isNestedGuest() && !LCSharedUtils.nestedHostCanLaunchApps() {
             errorMessage = "Calculatrice tourne dans un LiveContainer qui ne sait pas encore lancer ses apps. Mettez à jour Note's (2.1 ou plus) puis réessayez."
             return
         }
@@ -325,7 +325,7 @@ final class SingleHiddenAppController: ObservableObject, LCAppModelDelegate {
 
     func reSignInstalledAppIfNeeded(sharedModel: SharedModel) async {
         guard let app = primaryApp(in: sharedModel),
-              LCSharedUtils.certificatePassword() != nil else { return }
+              CVCertificateStore.certificatePassword() != nil else { return }
         do {
             try await app.forceResign()
         } catch {

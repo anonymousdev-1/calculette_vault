@@ -53,6 +53,22 @@ uint32_t dyld_get_sdk_version(const struct mach_header* mh);
 + (bool)cv_sideStoreExist;
 @end
 
+/// Certificate store owned by Calculatrice's UI framework.
+/// When Calculatrice runs inside Note's, its UI is bound to Note's copy of LiveContainerShared,
+/// so the UI must never call Calculatrice-only LCSharedUtils methods (crash on older Note's).
+@interface CVCertificateStore : NSObject
++ (BOOL)isNestedGuest;
+/// @{"data": NSData, "password": NSString} — host (Note's) certificate first when nested.
++ (NSDictionary *)certificatePair;
+/// Certificate offered by the host LiveContainer (Note's), nil when standalone or unavailable.
++ (NSDictionary *)hostCertificatePair;
++ (NSData *)certificateData;
++ (NSString *)certificatePassword;
++ (void)storeCertificateData:(NSData *)data password:(NSString *)password NS_SWIFT_NAME(storeCertificate(data:password:));
++ (void)removeStoredCertificate;
++ (BOOL)isCertificateFromHost;
+@end
+
 @interface LCP12CertHelper : NSObject
 
 - (instancetype)initWithP12Data:(NSData*)p12Data password:(NSString*)password error:(NSError**)error;

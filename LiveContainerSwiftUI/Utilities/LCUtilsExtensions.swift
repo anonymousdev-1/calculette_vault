@@ -11,7 +11,7 @@ extension LCUtils {
     public static let appGroupUserDefault = UserDefaults.init(suiteName: LCSharedUtils.appGroupID()) ?? UserDefaults.standard
     
     public static func signTweaks(tweakFolderUrl: URL, force : Bool = false, progressHandler : ((Progress) -> Void)? = nil) async throws {
-        guard LCSharedUtils.certificatePassword() != nil else {
+        guard CVCertificateStore.certificatePassword() != nil else {
             return
         }
         let fm = FileManager.default

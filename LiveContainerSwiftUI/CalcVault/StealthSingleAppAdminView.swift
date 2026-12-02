@@ -41,7 +41,7 @@ struct StealthSingleAppAdminView: View {
     private let storeName = LCUtils.getStoreName()
 
     init() {
-        _certificateDataFound = State(initialValue: LCSharedUtils.certificatePassword() != nil)
+        _certificateDataFound = State(initialValue: CVCertificateStore.certificatePassword() != nil)
         _store = State(initialValue: LCUtils.store())
     }
 
@@ -228,7 +228,7 @@ struct StealthSingleAppAdminView: View {
                             }
                         }
 
-                        if LCSharedUtils.isNestedGuest() {
+                        if CVCertificateStore.isNestedGuest() {
                             Button {
                                 refreshCertificateFromHost()
                             } label: {
@@ -260,8 +260,8 @@ struct StealthSingleAppAdminView: View {
                     } header: {
                         Text("Signature Locale Sans Ordinateur")
                     } footer: {
-                        if LCSharedUtils.isNestedGuest() {
-                            Text(LCSharedUtils.isCertificateFromHost()
+                        if CVCertificateStore.isNestedGuest() {
+                            Text(CVCertificateStore.isCertificateFromHost()
                                  ? "Calculatrice tourne dans Note's : la signature utilise automatiquement le certificat de Note's."
                                  : "Calculatrice tourne dans Note's : importez d'abord le certificat dans Note's (Réglages › Certificat), puis touchez « Reprendre le certificat de Note's ».")
                         } else {
@@ -387,10 +387,10 @@ struct StealthSingleAppAdminView: View {
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .onAppear {
-            certificateDataFound = (LCSharedUtils.certificatePassword() != nil)
+            certificateDataFound = (CVCertificateStore.certificatePassword() != nil)
         }
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name("CalcCertificateImported"))) { obj in
-            certificateDataFound = (LCSharedUtils.certificatePassword() != nil)
+            certificateDataFound = (CVCertificateStore.certificatePassword() != nil)
             vault.isExternalImportInProgress = false
             if let msg = obj.object as? String {
                 statusBanner = msg
@@ -656,7 +656,7 @@ struct StealthSingleAppAdminView: View {
     }
 
     private func refreshCertificateFromHost() {
-        guard let pair = LCSharedUtils.certificatePair(),
+        guard let pair = CVCertificateStore.certificatePair(),
               let data = pair["data"] as? Data,
               let pwd = pair["password"] as? String else {
             statusBanner = "Aucun certificat trouvé dans Note's. Importez-le d'abord dans Note's (Réglages › Certificat)."
@@ -667,7 +667,7 @@ struct StealthSingleAppAdminView: View {
     }
 
     private func saveCertificateAndPreSign(data: Data, password: String) {
-        LCSharedUtils.storeCertificate(data: data, password: password)
+        CVCertificateStore.storeCertificate(data: data, password: password)
         certificateDataFound = true
         Task {
             await appController.reSignInstalledAppIfNeeded(sharedModel: sharedModel)
@@ -676,8 +676,8 @@ struct StealthSingleAppAdminView: View {
 
     private func removeCertificate() async {
         guard let ok = await certificateRemoveAlert.open(), ok else { return }
-        LCSharedUtils.removeStoredCertificate()
-        certificateDataFound = (LCSharedUtils.certificatePassword() != nil)
+        CVCertificateStore.removeStoredCertificate()
+        certificateDataFound = (CVCertificateStore.certificatePassword() != nil)
     }
 }
 
