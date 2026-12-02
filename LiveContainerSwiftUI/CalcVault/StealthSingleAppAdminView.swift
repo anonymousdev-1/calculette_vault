@@ -359,10 +359,13 @@ struct StealthSingleAppAdminView: View {
                     } header: {
                         Text("Thème & Codes Secrets")
                     } footer: {
-                        Text("Calculatrice Furtive v1.0 • Architecture LiveContainer iOS 26")
+                        Text(verbatim: "Calculatrice v" + SupportLinks.appVersion + " • LiveContainer")
                             .frame(maxWidth: .infinity, alignment: .center)
                             .padding(.top, 10)
                     }
+
+                    // Tout en bas : soutien Ko-fi + GitHub
+                    SupportLinksSection()
                 }
                 .listStyle(.insetGrouped)
                 .notesHideScrollBackground()
