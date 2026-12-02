@@ -61,7 +61,7 @@ struct CalcInitialOnboardingView: View {
                             .foregroundColor(Color(red: 1.0, green: 0.62, blue: 0.04))
                     }
 
-                    Text(phaseTitle)
+                    Text(phaseTitle.loc)
                         .font(.system(size: 21, weight: .bold, design: .rounded))
                         .foregroundColor(.primary)
 
@@ -185,7 +185,7 @@ struct CalcInitialOnboardingView: View {
         HStack(spacing: 5) {
             Image(systemName: done ? "checkmark.circle.fill" : "\(index).circle.fill")
                 .font(.system(size: 13, weight: .bold))
-            Text(title)
+            Text(title.loc)
                 .font(.system(size: 12.5, weight: .semibold, design: .rounded))
         }
         .foregroundColor(active ? .white : (done ? .green : .secondary))

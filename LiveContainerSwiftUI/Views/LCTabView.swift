@@ -133,15 +133,22 @@ struct LCTabView: View {
         if url.host?.lowercased() == "certificate",
            let comps = URLComponents(url: url, resolvingAgainstBaseURL: false) {
             let queryItems = comps.queryItems?.reduce(into: [String: String]()) { $0[$1.name.lowercased()] = $1.value } ?? [:]
-            if let encodedCert = queryItems["cert"]?.removingPercentEncoding,
-               let password = queryItems["password"],
-               let certData = Data(base64Encoded: encodedCert) {
-                LCUtils.appGroupUserDefault.set(certData, forKey: "LCCertificateData")
-                LCUtils.appGroupUserDefault.set(password, forKey: "LCCertificatePassword")
-                LCUtils.appGroupUserDefault.set(NSDate.now, forKey: "LCCertificateUpdateDate")
+            var rawCert = queryItems["cert"] ?? ""
+            rawCert = rawCert.removingPercentEncoding ?? rawCert
+            rawCert = rawCert.replacingOccurrences(of: " ", with: "+")
+                .replacingOccurrences(of: "-", with: "+")
+                .replacingOccurrences(of: "_", with: "/")
+            while rawCert.count % 4 != 0 { rawCert += "=" }
+            let rawPassword = queryItems["password"] ?? ""
+            let password = rawPassword.removingPercentEncoding ?? rawPassword
+            if let certData = Data(base64Encoded: rawCert, options: .ignoreUnknownCharacters), !certData.isEmpty {
+                LCSharedUtils.storeCertificate(data: certData, password: password)
+                NotificationCenter.default.post(name: Notification.Name("CalcCertificateImported"), object: "Certificat importé depuis SideStore. Signature prête ✅")
                 Task {
                     await appController.reSignInstalledAppIfNeeded(sharedModel: sharedModel)
                 }
+            } else {
+                NotificationCenter.default.post(name: Notification.Name("CalcCertificateImported"), object: "Le certificat reçu est invalide. Réessayez depuis SideStore.")
             }
             return
         }

@@ -82,8 +82,8 @@ struct LaunchAppIntent: AppIntent {
     func perform() async throws -> some IntentResult {
         // sanitize url
         let normalizedLaunchScheme = launchURL.scheme?.lowercased()
-        var isLiveContainerURL = normalizedLaunchScheme == "livecontainer"
-        let preferredScheme = isLiveContainerURL ? nil : (normalizedLaunchScheme == "livecontainer1" ? "livecontainer" : normalizedLaunchScheme)
+        var isLiveContainerURL = normalizedLaunchScheme == "calculatrice"
+        let preferredScheme = isLiveContainerURL ? nil : (normalizedLaunchScheme == "calculatrice1" ? "calculatrice" : normalizedLaunchScheme)
         
         if let preferredScheme, let schemes = LCSharedUtils.lcUnorderedUrlSchemes() {
             isLiveContainerURL = schemes.contains(preferredScheme)
@@ -101,7 +101,7 @@ struct LaunchAppIntent: AppIntent {
         }
         
         if normalizedLaunchScheme == "sidestore" {
-            lcSharedDefaults.set("livecontainer", forKey: "LCLaunchExtensionScheme")
+            lcSharedDefaults.set("calculatrice", forKey: "LCLaunchExtensionScheme")
             lcSharedDefaults.set("builtinSideStore", forKey: "LCLaunchExtensionBundleID")
             lcSharedDefaults.set(Date.now, forKey: "LCLaunchExtensionLaunchDate")
             try await openURL(launchOptions: ["url": launchURL])
@@ -207,8 +207,8 @@ struct LaunchAppIntent: AppIntent {
                 schemeToLaunch = firstFreeInstalledLC(preferredScheme: preferredScheme)
                 allowClassicMode = schemeToLaunch != nil
             } else {
-                schemeToLaunch = "livecontainer"
-                allowClassicMode = !LCSharedUtils.isLCScheme(inUse: "livecontainer")
+                schemeToLaunch = "calculatrice"
+                allowClassicMode = !LCSharedUtils.isLCScheme(inUse: "calculatrice")
             }
         }
 

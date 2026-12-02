@@ -695,7 +695,7 @@ private struct CalcCircleKey: View {
                         .font(.system(size: diameter * 0.34, weight: .medium))
                         .foregroundColor(foreground)
                 } else if let label {
-                    Text(label)
+                    Text(label.loc)
                         .font(.system(size: fontSize, weight: .regular))
                         .foregroundColor(foreground)
                 }

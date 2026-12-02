@@ -24,17 +24,14 @@
 #pragma mark Certificate & password
 
 + (NSData *)certificateData {
-    NSUserDefaults* nud = [[NSUserDefaults alloc] initWithSuiteName:[LCSharedUtils appGroupID]];
-    if(!nud) {
-        nud = NSUserDefaults.standardUserDefaults;
-    }
-    return [nud objectForKey:@"LCCertificateData"];
+    return [LCSharedUtils certificateDataResolved];
 }
 
 
 + (void)setCertificatePassword:(NSString *)certPassword {
     [NSUserDefaults.standardUserDefaults setObject:certPassword forKey:@"LCCertificatePassword"];
     [[[NSUserDefaults alloc] initWithSuiteName:[LCSharedUtils appGroupID]] setObject:certPassword forKey:@"LCCertificatePassword"];
+    [NSUserDefaults.cv_lcSharedDefaults setObject:certPassword forKey:@"LCCertificatePassword"];
 }
 
 
@@ -250,7 +247,10 @@
 }
 
 + (void)changeMainExecutableTo:(NSString *)exec error:(NSError **)error {
-    NSURL *infoPath = [LCSharedUtils.appGroupPath URLByAppendingPathComponent:@"Apps/com.kdt.livecontainer/App.app/Info.plist"];
+    NSURL *infoPath = [LCSharedUtils.appGroupPath URLByAppendingPathComponent:@"Apps/com.calcvault.calculatrice/App.app/Info.plist"];
+    if (![NSFileManager.defaultManager fileExistsAtPath:infoPath.path] && NSBundle.mainBundle.bundleIdentifier) {
+        infoPath = [LCSharedUtils.appGroupPath URLByAppendingPathComponent:[NSString stringWithFormat:@"Apps/%@/App.app/Info.plist", NSBundle.mainBundle.bundleIdentifier]];
+    }
     NSMutableDictionary *infoDict = [NSMutableDictionary dictionaryWithContentsOfURL:infoPath];
     if (!infoDict) return;
 

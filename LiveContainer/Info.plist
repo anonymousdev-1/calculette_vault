@@ -36,22 +36,22 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>3.8.14</string>
+	<string>1.2.0</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.kdt.livecontainer.urlscheme</string>
+			<string>com.calcvault.calculatrice.urlscheme</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>livecontainer</string>
+				<string>calculatrice</string>
 			</array>
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>3.8.14</string>
+	<string>120</string>
 	<key>GCSupportedGameControllers</key>
 	<array>
 		<dict>
@@ -74,9 +74,11 @@
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>sidestore</string>
+		<string>altstore</string>
+		<string>calculatrice</string>
+		<string>calculatrice2</string>
+		<string>calculatrice3</string>
 		<string>livecontainer</string>
-		<string>livecontainer2</string>
-		<string>livecontainer3</string>
 	</array>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>

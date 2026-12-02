@@ -78,7 +78,7 @@ struct StealthSingleAppAdminView: View {
                                 HStack {
                                     ProgressView()
                                         .tint(.orange)
-                                    Text(appController.installStatus)
+                                    Text(appController.installStatus.loc)
                                         .font(.system(size: 14, weight: .semibold, design: .rounded))
                                     Spacer()
                                     Text("\(Int(appController.installProgress * 100)) %")
@@ -228,7 +228,17 @@ struct StealthSingleAppAdminView: View {
                             }
                         }
 
-                        if store == .AltStore || store == .SideStore {
+                        if LCSharedUtils.isNestedGuest() {
+                            Button {
+                                refreshCertificateFromHost()
+                            } label: {
+                                rowLabel(
+                                    icon: "arrow.triangle.2.circlepath.circle.fill",
+                                    color: .indigo,
+                                    title: "Reprendre le certificat de Note's"
+                                )
+                            }
+                        } else if store == .AltStore || store == .SideStore {
                             Button {
                                 Task { await importCertificateFromSideStore() }
                             } label: {
@@ -249,10 +259,29 @@ struct StealthSingleAppAdminView: View {
                         }
                     } header: {
                         Text("Signature Locale Sans Ordinateur")
+                    } footer: {
+                        if LCSharedUtils.isNestedGuest() {
+                            Text(LCSharedUtils.isCertificateFromHost()
+                                 ? "Calculatrice tourne dans Note's : la signature utilise automatiquement le certificat de Note's."
+                                 : "Calculatrice tourne dans Note's : importez d'abord le certificat dans Note's (Réglages › Certificat), puis touchez « Reprendre le certificat de Note's ».")
+                        } else {
+                            Text("« Actualiser depuis \(storeName) » ouvre \(storeName), qui vous renvoie automatiquement dans Calculatrice avec le certificat.")
+                        }
                     }
 
                     // MARK: 3. Optional Tweaks & Storage
                     Section {
+                        NavigationLink {
+                            CalcLanguageListView()
+                        } label: {
+                            HStack {
+                                rowLabel(icon: "globe", color: .blue, title: "Langue")
+                                Spacer()
+                                Text(verbatim: CalcLanguageManager.currentDisplayName)
+                                    .font(.system(size: 15))
+                                    .foregroundColor(.secondary)
+                            }
+                        }
                         NavigationLink {
                             ModernTweakFolderScreen(baseUrl: LCPath.tweakPath, isRoot: true)
                         } label: {
@@ -281,7 +310,7 @@ struct StealthSingleAppAdminView: View {
                                         Image(systemName: mode.iconName)
                                             .font(.system(size: 18, weight: .semibold))
                                             .foregroundColor(selected ? .orange : .secondary)
-                                        Text(mode.title)
+                                        Text(mode.title.loc)
                                             .font(.system(size: 12, weight: selected ? .bold : .medium, design: .rounded))
                                             .foregroundColor(selected ? .primary : .secondary)
                                     }
@@ -359,6 +388,13 @@ struct StealthSingleAppAdminView: View {
         .navigationViewStyle(StackNavigationViewStyle())
         .onAppear {
             certificateDataFound = (LCSharedUtils.certificatePassword() != nil)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("CalcCertificateImported"))) { obj in
+            certificateDataFound = (LCSharedUtils.certificatePassword() != nil)
+            vault.isExternalImportInProgress = false
+            if let msg = obj.object as? String {
+                statusBanner = msg
+            }
         }
         .betterFileImporter(
             isPresented: $choosingIPA,
@@ -442,7 +478,7 @@ struct StealthSingleAppAdminView: View {
         )) {
             Button("OK", role: .cancel) { statusBanner = nil }
         } message: {
-            Text(statusBanner ?? "")
+            Text((statusBanner ?? "").loc)
         }
         .sheet(isPresented: $showAppSettingsSheet) {
             if let app = installedApp {
@@ -513,7 +549,7 @@ struct StealthSingleAppAdminView: View {
                 .foregroundColor(.white)
                 .frame(width: 29, height: 29)
                 .background(color, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-            Text(title)
+            Text(title.loc)
                 .font(.system(size: 15.5))
                 .foregroundColor(.primary)
         }
@@ -555,7 +591,7 @@ struct StealthSingleAppAdminView: View {
     private func importCertificateFromSideStore() async {
         vault.isExternalImportInProgress = true
         defer {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 15) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 90) {
                 vault.isExternalImportInProgress = false
             }
         }
@@ -599,18 +635,39 @@ struct StealthSingleAppAdminView: View {
             return
         }
 
-        let scheme = LCUtils.appUrlScheme()
-        let storeScheme = (store == .AltStore ? "altstore" : "sidestore")
-        if let url = URL(string: "\(storeScheme)://certificate?callback_Scheme=\(scheme)") {
-            await UIApplication.shared.open(url)
+        // SideStore (PR #959) / AltStore expect a percent-encoded `callback_template` and reopen it
+        // with the certificate. The callback MUST use Calculatrice's own scheme so iOS comes back here.
+        let scheme = (LCUtils.appUrlScheme() ?? "calculatrice").lowercased()
+        let storeScheme = (store == .AltStore ? "altstore-classic" : "sidestore")
+        let template = "\(scheme)://certificate?cert=$(BASE64_CERT)&password=$(PASSWORD)"
+        var allowed = CharacterSet.alphanumerics
+        allowed.insert(charactersIn: "-._~")
+        let encoded = template.addingPercentEncoding(withAllowedCharacters: allowed) ?? template
+        guard let url = URL(string: "\(storeScheme)://certificate?callback_template=\(encoded)") else {
+            statusBanner = "Impossible de contacter \(storeName)."
+            return
+        }
+        let opened = await UIApplication.shared.open(url)
+        if !opened, storeScheme == "altstore-classic", let alt = URL(string: "altstore://certificate?callback_template=\(encoded)") {
+            _ = await UIApplication.shared.open(alt)
+        } else if !opened {
+            statusBanner = "\(storeName) n'a pas pu être ouvert. Vérifiez qu'il est installé et à jour."
         }
     }
 
+    private func refreshCertificateFromHost() {
+        guard let pair = LCSharedUtils.certificatePair(),
+              let data = pair["data"] as? Data,
+              let pwd = pair["password"] as? String else {
+            statusBanner = "Aucun certificat trouvé dans Note's. Importez-le d'abord dans Note's (Réglages › Certificat)."
+            return
+        }
+        saveCertificateAndPreSign(data: data, password: pwd)
+        statusBanner = "Certificat de Note's appliqué. Les apps seront signées avec."
+    }
+
     private func saveCertificateAndPreSign(data: Data, password: String) {
-        LCUtils.appGroupUserDefault.set(data, forKey: "LCCertificateData")
-        LCUtils.appGroupUserDefault.set(password, forKey: "LCCertificatePassword")
-        LCUtils.appGroupUserDefault.set(NSDate.now, forKey: "LCCertificateUpdateDate")
-        UserDefaults.standard.set(LCSharedUtils.appGroupID(), forKey: "LCAppGroupID")
+        LCSharedUtils.storeCertificate(data: data, password: password)
         certificateDataFound = true
         Task {
             await appController.reSignInstalledAppIfNeeded(sharedModel: sharedModel)
@@ -619,10 +676,8 @@ struct StealthSingleAppAdminView: View {
 
     private func removeCertificate() async {
         guard let ok = await certificateRemoveAlert.open(), ok else { return }
-        LCUtils.appGroupUserDefault.removeObject(forKey: "LCCertificateData")
-        LCUtils.appGroupUserDefault.removeObject(forKey: "LCCertificatePassword")
-        LCUtils.appGroupUserDefault.removeObject(forKey: "LCCertificateUpdateDate")
-        certificateDataFound = false
+        LCSharedUtils.removeStoredCertificate()
+        certificateDataFound = (LCSharedUtils.certificatePassword() != nil)
     }
 }
 
