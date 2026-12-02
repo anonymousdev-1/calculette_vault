@@ -67,11 +67,11 @@ static id SSSceneObserver;
 @implementation NSBundle(SideStoreHooks)
 
 + (NSString*)cvhook_appbundleIdentifier {
-    return @"com.kdt.livecontainer";
+    return @"com.anonymousdev-1.calculette-vault";
 }
 
 + (NSString*)cvhook_storeAppBundleIdentifier {
-    return @"com.kdt.livecontainer";
+    return @"com.anonymousdev-1.calculette-vault";
 }
 
 - (NSString*)cvhook_altstoreAppGroup {

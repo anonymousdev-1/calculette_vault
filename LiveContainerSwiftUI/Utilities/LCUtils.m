@@ -247,7 +247,7 @@
 }
 
 + (void)changeMainExecutableTo:(NSString *)exec error:(NSError **)error {
-    NSURL *infoPath = [LCSharedUtils.appGroupPath URLByAppendingPathComponent:@"Apps/com.calcvault.calculatrice/App.app/Info.plist"];
+    NSURL *infoPath = [LCSharedUtils.appGroupPath URLByAppendingPathComponent:@"Apps/com.anonymousdev-1.calculette-vault/App.app/Info.plist"];
     if (![NSFileManager.defaultManager fileExistsAtPath:infoPath.path] && NSBundle.mainBundle.bundleIdentifier) {
         infoPath = [LCSharedUtils.appGroupPath URLByAppendingPathComponent:[NSString stringWithFormat:@"Apps/%@/App.app/Info.plist", NSBundle.mainBundle.bundleIdentifier]];
     }
@@ -318,7 +318,7 @@
 
     infoDict[@"CFBundleDisplayName"] = newBundleName;
     infoDict[@"CFBundleName"] = newBundleName;
-    infoDict[@"CFBundleIdentifier"] = [NSString stringWithFormat:@"com.kdt.%@", newBundleName];
+    infoDict[@"CFBundleIdentifier"] = [NSString stringWithFormat:@"com.anonymousdev-1.%@", newBundleName];
     infoDict[@"CFBundleURLTypes"][0][@"CFBundleURLSchemes"][0] = [newBundleName lowercaseString];
     while([infoDict[@"CFBundleURLTypes"] count] > 1) {
         [infoDict[@"CFBundleURLTypes"] removeLastObject];

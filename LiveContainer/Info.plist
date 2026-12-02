@@ -43,7 +43,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.calcvault.calculatrice.urlscheme</string>
+			<string>com.anonymousdev-1.calculette-vault.urlscheme</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>calculatrice</string>
