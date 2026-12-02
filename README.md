@@ -188,7 +188,7 @@ Requirements: macOS with **Xcode 26**.
 git clone https://github.com/anonymousdev-1/calculette_vault.git
 cd calculette_vault
 .github/prepare_dependencies.sh
-xcodebuild -project LiveContainer.xcodeproj -scheme LiveContainer \
+xcodebuild -project calculette_vault.xcodeproj -scheme calculette_vault \
   -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO
 ```
 The GitHub Actions workflow `.github/workflows/build.yml` produces an unsigned `Calculatrice.ipa`.
@@ -349,7 +349,7 @@ Prérequis : macOS avec **Xcode 26**.
 git clone https://github.com/anonymousdev-1/calculette_vault.git
 cd calculette_vault
 .github/prepare_dependencies.sh
-xcodebuild -project LiveContainer.xcodeproj -scheme LiveContainer \
+xcodebuild -project calculette_vault.xcodeproj -scheme calculette_vault \
   -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO
 ```
 Le workflow GitHub Actions `.github/workflows/build.yml` produit une `Calculatrice.ipa` non signée.
