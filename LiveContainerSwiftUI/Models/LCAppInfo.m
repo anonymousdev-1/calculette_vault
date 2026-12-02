@@ -405,6 +405,10 @@
                         bool signatureValid = checkCodeSignature(executablePath.UTF8String);
                         if(signatureValid) {
                             completetionHandler(YES, [error localizedDescription]);
+                        } else if (!CVCertificateStore.certificateMatchesRunningApp) {
+                            completetionHandler(NO, CVCertificateStore.isNestedGuest
+                                ? @"Le certificat utilisé n'appartient pas au même compte que Note's. Dans Note's : Réglages › Certificat › Importer depuis SideStore, puis dans Calculatrice touchez « Reprendre le certificat de Note's »."
+                                : @"Le certificat utilisé n'appartient pas au même compte que Calculatrice. Touchez « Actualiser depuis SideStore » dans la console admin.");
                         } else {
                             completetionHandler(NO, @"lc.signer.latestCertificateInvalidErr");
                         }

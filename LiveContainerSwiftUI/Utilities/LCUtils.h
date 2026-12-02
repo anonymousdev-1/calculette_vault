@@ -67,6 +67,8 @@ uint32_t dyld_get_sdk_version(const struct mach_header* mh);
 + (void)storeCertificateData:(NSData *)data password:(NSString *)password NS_SWIFT_NAME(storeCertificate(data:password:));
 + (void)removeStoredCertificate;
 + (BOOL)isCertificateFromHost;
+/// NO when the certificate's team differs from the running app's team (signature would be rejected).
++ (BOOL)certificateMatchesRunningApp;
 @end
 
 @interface LCP12CertHelper : NSObject

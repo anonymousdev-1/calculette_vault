@@ -208,6 +208,8 @@ struct LCTabView: View {
 
     func checkAndSaveBundleId() {
         if UserDefaults.standard.bool(forKey: "LCBundleIdChecked") { return }
+        // Inside Note's the entitlements are Note's: the mismatch is expected and harmless.
+        if CVCertificateStore.isNestedGuest() { return }
         let task = SecTaskCreateFromSelf(nil)
         guard let value = SecTaskCopyValueForEntitlement(task, "application-identifier" as CFString, nil),
               let appIdentifier = value.takeRetainedValue() as? String,

@@ -17851,6 +17851,426 @@
         }
       }
     },
+    "Le certificat utilisé n'appartient pas au même compte que Calculatrice. Touchez « Actualiser depuis SideStore » dans la console admin." : {
+      "comment" : "NotesL10n 2.2",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الشهادة المستخدمة لا تنتمي إلى نفس الحساب مثل الحاسبة. اضغط على \"التحديث من SideStore\" في وحدة تحكم المشرف."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El certificat utilitzat no pertany al mateix compte que la Calculadora. Toqueu \"Actualitza des de SideStore\" a la consola d'administració."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použitý certifikát nepatří ke stejnému účtu jako Kalkulačka. Klepněte na „Obnovit ze SideStore“ v administrátorské konzoli."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det anvendte certifikat tilhører ikke den samme konto som Calculator. Tryk på \"Opdater fra SideStore\" i administrationskonsollen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das verwendete Zertifikat gehört nicht zum selben Konto wie der Rechner. Tippen Sie in der Admin-Konsole auf „Aus SideStore aktualisieren“."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το πιστοποιητικό που χρησιμοποιείται δεν ανήκει στον ίδιο λογαριασμό με το Calculator. Πατήστε «Ανανέωση από το SideStore» στην κονσόλα διαχειριστή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The certificate used does not belong to the same account as Calculator. Tap “Refresh from SideStore” in the admin console."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El certificado utilizado no pertenece a la misma cuenta que Calculator. Toque \"Actualizar desde SideStore\" en la consola de administración."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytetty varmenne ei kuulu samalle tilille kuin Laskin. Napauta \"Päivitä SideStoresta\" hallintakonsolissa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le certificat utilisé n'appartient pas au même compte que Calculatrice. Touchez « Actualiser depuis SideStore » dans la console admin."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האישור שבו נעשה שימוש אינו שייך לאותו חשבון כמו מחשבון. הקש על \"רענן מ-SideStore\" במסוף הניהול."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उपयोग किया गया प्रमाणपत्र कैलकुलेटर के समान खाते से संबंधित नहीं है। एडमिन कंसोल में \"साइडस्टोर से रिफ्रेश करें\" पर टैप करें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korišteni certifikat ne pripada istom računu kao Kalkulator. Dodirnite “Osvježi iz SideStorea” u administratorskoj konzoli."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A használt tanúsítvány nem ugyanahhoz a fiókhoz tartozik, mint a Számológép. Érintse meg a „Frissítés a SideStore-ból” elemet az adminisztrációs konzolon."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sertifikat yang digunakan bukan milik akun yang sama dengan Kalkulator. Ketuk “Segarkan dari SideStore” di konsol admin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il certificato utilizzato non appartiene allo stesso account di Calcolatrice. Tocca \"Aggiorna da SideStore\" nella console di amministrazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用された証明書は電卓と同じアカウントに属していません。管理コンソールで「SideStoreから更新」をタップします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용된 인증서는 계산기와 동일한 계정에 속하지 않습니다. 관리 콘솔에서 “SideStore에서 새로 고침”을 탭하세요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sijil yang digunakan bukan milik akaun yang sama seperti Kalkulator. Ketik \"Muat Semula dari SideStore\" dalam konsol pentadbir."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sertifikatet som brukes tilhører ikke samme konto som Kalkulator. Trykk på «Oppdater fra SideStore» i administrasjonskonsollen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het gebruikte certificaat hoort niet bij hetzelfde account als Calculator. Tik op “Vernieuwen vanuit SideStore” in de beheerdersconsole."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykorzystany certyfikat nie należy do tego samego konta co Kalkulator. Kliknij „Odśwież z SideStore” w konsoli administracyjnej."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O certificado utilizado não pertence à mesma conta da Calculadora. Toque em “Atualizar do SideStore” no console de administração."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O certificado utilizado não pertence à mesma conta da Calculadora. Toque em “Atualizar a partir do SideStore” na consola de administração."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificatul utilizat nu aparține aceluiași cont ca Calculator. Atingeți „Actualizați din SideStore” în consola de administrare."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используемый сертификат не принадлежит той же учетной записи, что и Калькулятор. Нажмите «Обновить из SideStore» в консоли администратора."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použitý certifikát nepatrí k rovnakému účtu ako Kalkulačka. Klepnite na „Obnoviť zo SideStore“ v správcovskej konzole."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le certificat utilisé n'appartient pas au même compte que Calculatrice. Touchez « Actualiser depuis SideStore » dans la console admin."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใบรับรองที่ใช้ไม่ได้เป็นของบัญชีเดียวกันกับเครื่องคิดเลข แตะ “รีเฟรชจาก SideStore” ในคอนโซลผู้ดูแลระบบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanılan sertifika Hesap Makinesi ile aynı hesaba ait değil. Yönetici konsolunda \"SideStore'dan Yenile\"ye dokunun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використаний сертифікат не належить до того самого облікового запису, що й Калькулятор. Натисніть «Оновити з SideStore» на консолі адміністратора."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chứng chỉ được sử dụng không thuộc cùng tài khoản với Máy tính. Nhấn vào “Làm mới từ SideStore” trong bảng điều khiển dành cho quản trị viên."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用的证书与计算器不属于同一帐户。在管理控制台中点击“从 SideStore 刷新”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用的證書與計算器不屬於同一帳戶。在管理控制台中點選「從 SideStore 刷新」。"
+          }
+        }
+      }
+    },
+    "Le certificat utilisé n'appartient pas au même compte que Note's. Dans Note's : Réglages › Certificat › Importer depuis SideStore, puis dans Calculatrice touchez « Reprendre le certificat de Note's »." : {
+      "comment" : "NotesL10n 2.2",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الشهادة المستخدمة لا تنتمي إلى نفس الحساب مثل Note's. في الملاحظات: الإعدادات › الشهادة › استيراد من SideStore، ثم في الحاسبة، اضغط على \"استئناف شهادة الملاحظة\"."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El certificat utilitzat no pertany al mateix compte que el de Notes. A Note's: Configuració › Certificat › Importa des de SideStore i, a continuació, a la Calculadora, toqueu \"Reprèn el certificat de Note\"."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použitý certifikát nepatří ke stejnému účtu jako Note's. V Note's: Settings › Certificate › Import from SideStore, poté v Kalkulátoru klepněte na „Resume Note's certificate“."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det anvendte certifikat tilhører ikke den samme konto som Note's. I Note's: Indstillinger › Certifikat › Importer fra SideStore, og tryk derefter på \"Genoptag certifikat fra Note's\" i Lommeregner."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das verwendete Zertifikat gehört nicht zum selben Konto wie Note's. Unter Note's: Einstellungen › Zertifikat › Aus SideStore importieren, dann im Rechner auf „Zertifikat von Note's fortsetzen“ tippen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το πιστοποιητικό που χρησιμοποιείται δεν ανήκει στον ίδιο λογαριασμό με το Note's. Στο Note's: Ρυθμίσεις › Πιστοποιητικό › Εισαγωγή από το SideStore και, στη συνέχεια, στην Αριθμομηχανή πατήστε \"Συνέχιση πιστοποιητικού από Note's\"."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The certificate used does not belong to the same account as Note's. In Note's: Settings › Certificate › Import from SideStore, then in Calculator tap “Resume Note's certificate”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El certificado utilizado no pertenece a la misma cuenta que Note's. En Note's: Configuración > Certificado > Importar desde SideStore, luego en Calculadora, toque \"Reanudar certificado desde Note's\"."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytetty varmenne ei kuulu samalle tilille kuin Note's. Kohdassa Note's: Asetukset › Sertifikaatti › Tuo SideStoresta ja napauta sitten Laskimessa ”Jatka muistiinpanon sertifikaattia”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le certificat utilisé n'appartient pas au même compte que Note's. Dans Note's : Réglages › Certificat › Importer depuis SideStore, puis dans Calculatrice touchez « Reprendre le certificat de Note's »."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האישור שבו נעשה שימוש אינו שייך לאותו חשבון כמו Note's. ב-Note's: הגדרות › אישור › ייבוא ​​מ-SideStore, ולאחר מכן במחשבון הקש על \"המשך אישור מ-Note's\"."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उपयोग किया गया प्रमाणपत्र Note's के समान खाते से संबंधित नहीं है। Note's में: सेटिंग्स › प्रमाणपत्र › साइडस्टोर से आयात करें, फिर कैलकुलेटर में \"Note's से प्रमाणपत्र फिर से शुरू करें\" पर टैप करें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korišteni certifikat ne pripada istom računu kao Note's. U Note's: Postavke › Certifikat › Uvoz iz SideStorea, zatim u Kalkulatoru dodirnite „Nastavi certifikat iz Note's“."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A használt tanúsítvány nem ugyanahhoz a fiókhoz tartozik, mint a(z) Note's. A Note's alkalmazásban: Beállítások › Tanúsítvány › Importálás a SideStore-ból, majd a Számológépben érintse meg a „Tanúsítvány folytatása innen: Note's” lehetőséget."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sertifikat yang digunakan bukan milik akun yang sama dengan Note's. Di Note's: Setelan › Sertifikat › Impor dari SideStore, lalu di Kalkulator, ketuk “Lanjutkan sertifikat dari Note's”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il certificato utilizzato non appartiene allo stesso account di Note's. In Note's: Impostazioni › Certificato › Importa da SideStore, quindi in Calcolatrice toccare \"Riprendi certificato da Note's\"."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用された証明書は、Note's と同じアカウントに属していません。 Note's: 設定 › 証明書 › SideStore からインポートし、電卓で [Note's から証明書を再開する] をタップします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용된 인증서는 Note's과(와) 동일한 계정에 속하지 않습니다. Note's에서: 설정 > 인증서 > SideStore에서 가져오기를 누른 다음 계산기에서 \"Note's에서 인증서 재개\"를 탭합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sijil yang digunakan bukan milik akaun yang sama seperti Note's. Dalam Note's: Tetapan › Sijil › Import daripada SideStore, kemudian dalam Kalkulator ketik “Sambung semula sijil daripada Note's”."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sertifikatet som brukes tilhører ikke samme konto som Note's. I Note's: Innstillinger › Sertifikat › Importer fra SideStore, og trykk deretter på «Fortsett sertifikat fra Note's» i Kalkulator."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het gebruikte certificaat hoort niet bij hetzelfde account als dat van Note. In Note's: Instellingen › Certificaat › Importeren vanuit SideStore, tik vervolgens in Rekenmachine op “Certificaat van Note hervatten”."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyty certyfikat nie należy do tego samego konta co Note's. W Note's: Ustawienia › Certyfikat › Importuj z SideStore, następnie w Kalkulatorze dotknij „Wznów certyfikat z Note's”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O certificado utilizado não pertence à mesma conta de Note's. Em Note's: Configurações › Certificado › Importar do SideStore e, na Calculadora, toque em “Retomar certificado de Note's”."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O certificado utilizado não pertence à mesma conta que Note's. Em Note's: Definições › Certificado › Importar do SideStore e, na Calculadora, toque em “Retomar certificado de Note's”."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificatul utilizat nu aparține aceluiași cont ca Note's. În Note's: Setări › Certificat › Import din SideStore, apoi în Calculator atingeți „Reluați certificatul de la Note's”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используемый сертификат не принадлежит той же учетной записи, что и Note's. В Note's: Настройки › Сертификат › Импорт из SideStore, затем в Калькуляторе нажмите «Возобновить сертификат из Note's»."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použitý certifikát nepatrí k rovnakému účtu ako Note's. V aplikácii Note's: Nastavenia › Certifikát › Importovať zo SideStore a potom v Kalkulačke klepnite na „Obnoviť certifikát poznámky“."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le certificat utilisé n'appartient pas au même compte que Note's. Dans Note's : Réglages › Certificat › Importer depuis SideStore, puis dans Calculatrice touchez « Reprendre le certificat de Note's »."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใบรับรองที่ใช้ไม่ได้เป็นของบัญชีเดียวกันกับ Note's ใน Note's: การตั้งค่า › ใบรับรอง › นำเข้าจาก SideStore จากนั้นในเครื่องคิดเลข ให้แตะ \"ดำเนินการต่อใบรับรองจาก Note's\""
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanılan sertifika, Note's ile aynı hesaba ait değil. Note's bölümünde: Ayarlar › Sertifika › SideStore'dan içe aktarın, ardından Hesap Makinesi'nde “Sertifikayı Note's'dan devam ettir” seçeneğine dokunun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використаний сертифікат не належить до того самого облікового запису, що й Note's. У Note's: Налаштування › Сертифікат › Імпорт із SideStore, потім у калькуляторі натисніть «Відновити сертифікат із Note's»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chứng chỉ được sử dụng không thuộc cùng tài khoản với Note's. Trong Note's: Cài đặt > Chứng chỉ > Nhập từ SideStore, sau đó trong Máy tính, chạm vào “Tiếp tục chứng chỉ từ Note's”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用的证书与Note's不属于同一帐户。在 Note's 中：设置 › 证书 › 从 SideStore 导入，然后在计算器中点按“从 Note's 恢复证书”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用的證書與Note's不屬於同一帳戶。在 Note's 中：設定 › 憑證 › 從 SideStore 匯入，然後在計算機中點選「從 Note's 恢復憑證」。"
+          }
+        }
+      }
+    },
     "Le fichier doit être au format .ipa ou .tipa." : {
       "comment" : "NotesL10n 2.2",
       "extractionState" : "manual",
@@ -64007,6 +64427,216 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "÷"
+          }
+        }
+      }
+    },
+    "⚠️ Le certificat trouvé n'appartient pas au même compte que Note's : la signature échouera. Importez le certificat de SideStore dans Note's, puis touchez « Reprendre le certificat de Note's »." : {
+      "comment" : "NotesL10n 2.2",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ الشهادة التي تم العثور عليها لا تنتمي إلى نفس الحساب مثل Note's: سيفشل التوقيع. قم باستيراد شهادة SideStore إلى Note's، ثم انقر فوق \"استئناف الشهادة من Note's\"."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ El certificat trobat no pertany al mateix compte que el de Notes: la signatura fallarà. Importeu el certificat de SideStore a Note's i, a continuació, toqueu \"Reprèn el certificat de Note\"."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Nalezený certifikát nepatří ke stejnému účtu jako Note: podpis se nezdaří. Importujte certifikát SideStore do Note's a poté klepněte na „Resume Note's Certificate“."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Det fundne certifikat tilhører ikke den samme konto som Note's: Signaturen mislykkes. Importer SideStore-certifikatet til Note's, og tryk derefter på \"Genoptag certifikat fra Note's\"."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Das gefundene Zertifikat gehört nicht zum selben Konto wie das von Note: Die Signatur schlägt fehl. Importieren Sie das SideStore-Zertifikat in Note's und tippen Sie dann auf „Note's-Zertifikat fortsetzen“."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Το πιστοποιητικό που βρέθηκε δεν ανήκει στον ίδιο λογαριασμό με το Note: η υπογραφή θα αποτύχει. Εισαγάγετε το πιστοποιητικό SideStore στο Note's και, στη συνέχεια, πατήστε «Συνέχιση του πιστοποιητικού Σημείωσης»."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ The certificate found does not belong to the same account as Note's: the signature will fail. Import the SideStore certificate into Note's, then tap “Resume Note's Certificate”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ El certificado encontrado no pertenece a la misma cuenta que Note's: la firma fallará. Importe el certificado de SideStore a Note's y luego toque \"Reanudar certificado desde Note's\"."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Löyty varmenne ei kuulu samalle tilille kuin Note:n: allekirjoitus epäonnistuu. Tuo SideStore-sertifikaatti Note'siin ja napauta sitten \"Resume Note's Certificate\"."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Le certificat trouvé n'appartient pas au même compte que Note's : la signature échouera. Importez le certificat de SideStore dans Note's, puis touchez « Reprendre le certificat de Note's »."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ האישור שנמצא אינו שייך לאותו חשבון כמו Note's: החתימה תיכשל. ייבא את אישור SideStore אל Note's ולאחר מכן הקש על \"המשך אישור מ-Note's\"."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ पाया गया प्रमाणपत्र Note's के समान खाते से संबंधित नहीं है: हस्ताक्षर विफल हो जाएगा। साइडस्टोर प्रमाणपत्र को Note's में आयात करें, फिर \"Note's से प्रमाणपत्र फिर से शुरू करें\" पर टैप करें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Pronađeni certifikat ne pripada istom računu kao Noteov: potpis neće uspjeti. Uvezite SideStore certifikat u Note, zatim dodirnite “Nastavi Note's Certificate”."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ A talált tanúsítvány nem ugyanahhoz a fiókhoz tartozik, mint a Note-é: az aláírás sikertelen lesz. Importálja a SideStore tanúsítványt a Note's-ba, majd érintse meg a „Resume Note's Certificate” elemet."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Sertifikat yang ditemukan bukan milik akun yang sama dengan Note's: tanda tangan akan gagal. Impor sertifikat SideStore ke Note's, lalu ketuk “Lanjutkan sertifikat dari Note's”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Il certificato trovato non appartiene allo stesso account di Note's: la firma fallirà. Importa il certificato SideStore in Note's, quindi tocca \"Riprendi certificato da Note's\"."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ 見つかった証明書は Note's と同じアカウントに属していません。署名は失敗します。 SideStore 証明書を Note's にインポートし、「Note's から証明書を再開」をタップします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ 발견된 인증서는 Note와 동일한 계정에 속하지 않습니다. 서명이 실패합니다. SideStore 인증서를 Note's로 가져온 다음 \"Note의 인증서 재개\"를 탭하세요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Sijil yang ditemui bukan milik akaun yang sama seperti Note's: tandatangan akan gagal. Import sijil SideStore ke dalam Note's, kemudian ketik \"Sambung semula sijil daripada Note's\"."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Sertifikatet som ble funnet tilhører ikke samme konto som Notes: signaturen vil mislykkes. Importer SideStore-sertifikatet til Notes, og trykk deretter på \"Resume Note's Certificate\"."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Het gevonden certificaat hoort niet bij hetzelfde account als Note's: de handtekening mislukt. Importeer het SideStore-certificaat in Note's en tik vervolgens op 'Certificaat hervatten van Note's'."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Znaleziono certyfikat nie należy do tego samego konta co Note's: podpis nie powiedzie się. Zaimportuj certyfikat SideStore do Note's, a następnie dotknij „Wznów certyfikat z Note's”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ O certificado encontrado não pertence à mesma conta de Note's: a assinatura falhará. Importe o certificado SideStore para Note's e toque em “Retomar certificado de Note's”."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ O certificado encontrado não pertence à mesma conta de Note's: a assinatura falhará. Importe o certificado SideStore para Note's e toque em “Retomar certificado de Note's”."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Certificatul găsit nu aparține aceluiași cont ca Note's: semnătura va eșua. Importați certificatul SideStore în Note's, apoi atingeți „Reluați certificatul de la Note's”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Найденный сертификат не принадлежит той же учетной записи, что и Note: подпись не удастся. Импортируйте сертификат SideStore в Note's, затем нажмите «Возобновить сертификат Note's»."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Nájdený certifikát nepatrí k rovnakému účtu ako Note: podpis zlyhá. Importujte certifikát SideStore do aplikácie Note's a potom klepnite na „Resume Note's Certificate“."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Le certificat trouvé n'appartient pas au même compte que Note's : la signature échouera. Importez le certificat de SideStore dans Note's, puis touchez « Reprendre le certificat de Note's »."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ ใบรับรองที่พบไม่ได้เป็นของบัญชีเดียวกับของหมายเหตุ: ลายเซ็นจะไม่สำเร็จ นำเข้าใบรับรอง SideStore ไปยัง Note's จากนั้นแตะ \"Resume Note's Certificate\""
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Bulunan sertifika Note's ile aynı hesaba ait değil: imza başarısız olacaktır. SideStore sertifikasını Note's'a aktarın, ardından \"Sertifikayı Note's'dan devam ettir\"e dokunun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Знайдений сертифікат не належить до того самого облікового запису, що й Note's: підпис не вдасться. Імпортуйте сертифікат SideStore у Note's, а потім натисніть «Відновити сертифікат із Note's»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Chứng chỉ được tìm thấy không thuộc cùng tài khoản với Note's: chữ ký sẽ không thành công. Nhập chứng chỉ SideStore vào Note's, sau đó nhấn vào “Tiếp tục chứng chỉ từ Note's”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ 找到的证书与Note's不属于同一帐户：签名将失败。将 SideStore 证书导入到 Note's，然后点按“从 Note's 恢复证书”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ 找到的證書與Note's不屬於同一帳戶：簽名將失敗。將 SideStore 憑證匯入到 Note's，然後點選「從 Note's 復原憑證」。"
           }
         }
       }

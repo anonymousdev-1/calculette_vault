@@ -512,6 +512,16 @@
     return nil;
 }
 
++ (NSDictionary *)cv_pairFromDictionary:(NSDictionary *)dict {
+    if (![dict isKindOfClass:NSDictionary.class]) return nil;
+    id data = dict[@"LCCertificateData"];
+    id pass = dict[@"LCCertificatePassword"];
+    if ([data isKindOfClass:NSData.class] && [(NSData *)data length] > 0 && [pass isKindOfClass:NSString.class]) {
+        return @{@"data": data, @"password": pass};
+    }
+    return nil;
+}
+
 + (NSDictionary *)cv_localPair {
     for (NSUserDefaults *nud in [self cv_stores]) {
         id data = [nud objectForKey:@"LCCertificateData"];
@@ -523,14 +533,109 @@
     return nil;
 }
 
+/// Real (installed) bundle identifier of the running process, from its application-identifier
+/// entitlement (e.g. "com.kdt.livecontainer.TEAMID" when nested inside Note's installed by SideStore).
++ (NSString *)cv_processBundleID {
+    static NSString *cached = nil;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        void *(*createSelf)(CFAllocatorRef) = (void *(*)(CFAllocatorRef))dlsym(RTLD_DEFAULT, "SecTaskCreateFromSelf");
+        CFTypeRef (*copyEnt)(void *, CFStringRef, CFErrorRef *) = (CFTypeRef (*)(void *, CFStringRef, CFErrorRef *))dlsym(RTLD_DEFAULT, "SecTaskCopyValueForEntitlement");
+        if (!createSelf || !copyEnt) return;
+        void *task = createSelf(NULL);
+        if (!task) return;
+        CFTypeRef value = copyEnt(task, CFSTR("application-identifier"), NULL);
+        CFRelease(task);
+        if (!value) return;
+        id appID = CFBridgingRelease(value);
+        if (![appID isKindOfClass:NSString.class]) return;
+        NSRange dot = [(NSString *)appID rangeOfString:@"."];
+        if (dot.location != NSNotFound) cached = [(NSString *)appID substringFromIndex:dot.location + 1];
+    });
+    return cached;
+}
+
+/// Certificates of the host (Note's) read straight from its preference files on disk.
+/// Needed because, once the host has started us, every NSUserDefaults read is redirected
+/// into Calculatrice's own container.
++ (NSArray<NSDictionary *> *)cv_hostDiskPairs {
+    NSMutableArray *pairs = [NSMutableArray new];
+    if (![self isNestedGuest]) return pairs;
+    NSMutableArray<NSString *> *files = [NSMutableArray new];
+    const char *hostHome = getenv("LC_HOME_PATH");
+    NSString *bundleID = [self cv_processBundleID];
+    if (hostHome && hostHome[0] && bundleID.length) {
+        [files addObject:[NSString stringWithFormat:@"%s/Library/Preferences/%@.plist", hostHome, bundleID]];
+    }
+    NSString *groupID = [self cv_groupID];
+    const char *hostGroup = getenv("LC_HOST_APPGROUP_PATH");
+    if (hostGroup && hostGroup[0] && groupID) {
+        [files addObject:[NSString stringWithFormat:@"%s/Library/Preferences/%@.plist", hostGroup, groupID]];
+    }
+    for (NSString *file in files) {
+        @try {
+            NSDictionary *pair = [self cv_pairFromDictionary:[NSDictionary dictionaryWithContentsOfFile:file]];
+            if (pair) [pairs addObject:pair];
+        } @catch (NSException *e) {}
+    }
+    return pairs;
+}
+
++ (NSString *)cv_teamIDForPair:(NSDictionary *)pair {
+    static NSMutableDictionary<NSString *, NSString *> *cache = nil;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ cache = [NSMutableDictionary new]; });
+    NSData *data = pair[@"data"];
+    NSString *pass = pair[@"password"];
+    NSString *key = [NSString stringWithFormat:@"%lu-%lu-%lu", (unsigned long)data.length, (unsigned long)data.hash, (unsigned long)pass.hash];
+    @synchronized (cache) {
+        NSString *hit = cache[key];
+        if (hit) return hit.length ? hit : nil;
+    }
+    NSString *team = nil;
+    @try { team = [LCUtils getCertTeamIdWithKeyData:data password:pass]; } @catch (NSException *e) {}
+    @synchronized (cache) { cache[key] = team ?: @""; }
+    return team;
+}
+
++ (NSString *)cv_processTeamID {
+    NSString *team = nil;
+    @try { team = [LCSharedUtils teamIdentifier]; } @catch (NSException *e) {}
+    return team.length ? team : nil;
+}
+
 + (NSDictionary *)certificatePair {
     // Data and password always come from the SAME store so ZSign never gets a mismatched pair.
-    NSDictionary *local = [self cv_localPair];
+    NSMutableArray<NSDictionary *> *candidates = [NSMutableArray new];
     if ([self isNestedGuest]) {
         NSDictionary *host = [self hostCertificatePair];
-        if (host) return host;
+        if (host) [candidates addObject:host];
+        [candidates addObjectsFromArray:[self cv_hostDiskPairs]];
     }
-    return local;
+    NSDictionary *local = [self cv_localPair];
+    if (local) [candidates addObject:local];
+    if (candidates.count == 0) return nil;
+    if (candidates.count == 1) return candidates.firstObject;
+
+    // iOS only accepts code signed by the same team as the running app (Note's when nested),
+    // so pick the certificate whose team matches the process.
+    NSString *processTeam = [self cv_processTeamID];
+    if (processTeam) {
+        for (NSDictionary *pair in candidates) {
+            NSString *team = [self cv_teamIDForPair:pair];
+            if (team && [team isEqualToString:processTeam]) return pair;
+        }
+    }
+    return candidates.firstObject;
+}
+
++ (BOOL)certificateMatchesRunningApp {
+    NSDictionary *pair = [self certificatePair];
+    if (!pair) return NO;
+    NSString *processTeam = [self cv_processTeamID];
+    NSString *team = [self cv_teamIDForPair:pair];
+    if (!processTeam || !team) return YES;
+    return [team isEqualToString:processTeam];
 }
 
 + (NSData *)certificateData {
@@ -567,7 +672,11 @@
 }
 
 + (BOOL)isCertificateFromHost {
-    return [self hostCertificatePair] != nil;
+    if (![self isNestedGuest]) return NO;
+    NSDictionary *pair = [self certificatePair];
+    if (!pair) return NO;
+    NSDictionary *local = [self cv_localPair];
+    return !local || ![local[@"data"] isEqual:pair[@"data"]];
 }
 
 @end

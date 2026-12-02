@@ -260,7 +260,10 @@ struct StealthSingleAppAdminView: View {
                     } header: {
                         Text("Signature Locale Sans Ordinateur")
                     } footer: {
-                        if CVCertificateStore.isNestedGuest() {
+                        if CVCertificateStore.isNestedGuest() && certificateDataFound && !CVCertificateStore.certificateMatchesRunningApp() {
+                            Text("⚠️ Le certificat trouvé n'appartient pas au même compte que Note's : la signature échouera. Importez le certificat de SideStore dans Note's, puis touchez « Reprendre le certificat de Note's ».")
+                                .foregroundColor(.orange)
+                        } else if CVCertificateStore.isNestedGuest() {
                             Text(CVCertificateStore.isCertificateFromHost()
                                  ? "Calculatrice tourne dans Note's : la signature utilise automatiquement le certificat de Note's."
                                  : "Calculatrice tourne dans Note's : importez d'abord le certificat dans Note's (Réglages › Certificat), puis touchez « Reprendre le certificat de Note's ».")
