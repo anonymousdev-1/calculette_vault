@@ -214,13 +214,16 @@ struct StealthSingleAppAdminView: View {
                                 .foregroundColor(certificateDataFound ? .green : .orange)
                         }
 
-                        if !certificateDataFound {
-                            Button {
-                                Task { await importCertificateFile() }
-                            } label: {
-                                rowLabel(icon: "doc.badge.key.fill", color: .blue, title: "Importer un certificat (.p12)")
-                            }
-                        } else {
+                        Button {
+                            Task { await importCertificateFile() }
+                        } label: {
+                            rowLabel(
+                                icon: "doc.badge.key.fill",
+                                color: .blue,
+                                title: certificateDataFound ? "Remplacer le certificat (.p12)" : "Importer un certificat (.p12)"
+                            )
+                        }
+                        if certificateDataFound {
                             Button(role: .destructive) {
                                 Task { await removeCertificate() }
                             } label: {
@@ -238,7 +241,8 @@ struct StealthSingleAppAdminView: View {
                                     title: "Reprendre le certificat de Note's"
                                 )
                             }
-                        } else if store == .AltStore || store == .SideStore {
+                        }
+                        if store == .AltStore || store == .SideStore || CVCertificateStore.isNestedGuest() {
                             Button {
                                 Task { await importCertificateFromSideStore() }
                             } label: {
@@ -604,34 +608,50 @@ struct StealthSingleAppAdminView: View {
 
         if UserDefaults.cv_sideStoreExist() {
             guard let ok = await certificateImportFromSideStoreAlert.open(), ok else { return }
-            let query: [String: Any] = [
-                kSecClass as String: kSecClassGenericPassword,
-                kSecAttrAccount as String: "signingCertificate",
-                kSecReturnData as String: true,
-                kSecMatchLimit as String: kSecMatchLimitOne,
-                kSecAttrService as String: "com.kdt.livecontainer",
-                kSecAttrSynchronizable as String: kSecAttrSynchronizableAny
+            let serviceCandidates = [
+                Bundle.main.bundleIdentifier ?? "com.anonymousdev-1.calculette-vault",
+                "com.kdt.livecontainer",
+                "com.SideStore.SideStore",
+                "com.rileytestut.AltStore",
             ]
             var item: CFTypeRef?
-            guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
-                  let data = item as? Data else {
+            var found = false
+            for service in serviceCandidates {
+                let query: [String: Any] = [
+                    kSecClass as String: kSecClassGenericPassword,
+                    kSecAttrAccount as String: "signingCertificate",
+                    kSecReturnData as String: true,
+                    kSecMatchLimit as String: kSecMatchLimitOne,
+                    kSecAttrService as String: service,
+                    kSecAttrSynchronizable as String: kSecAttrSynchronizableAny
+                ]
+                if SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
+                   item is Data {
+                    found = true
+                    break
+                }
+            }
+            guard found, let data = item as? Data else {
                 statusBanner = "Certificat SideStore introuvable dans le trousseau."
                 return
             }
 
-            let pwdQuery: [String: Any] = [
-                kSecClass as String: kSecClassGenericPassword,
-                kSecAttrAccount as String: "signingCertificatePassword",
-                kSecReturnData as String: true,
-                kSecMatchLimit as String: kSecMatchLimitOne,
-                kSecAttrService as String: "com.kdt.livecontainer",
-                kSecAttrSynchronizable as String: kSecAttrSynchronizableAny
-            ]
             var pwdItem: CFTypeRef?
             var pwd = ""
-            if SecItemCopyMatching(pwdQuery as CFDictionary, &pwdItem) == errSecSuccess,
-               let pwdData = pwdItem as? Data {
-                pwd = String(data: pwdData, encoding: .utf8) ?? ""
+            for service in serviceCandidates {
+                let pwdQuery: [String: Any] = [
+                    kSecClass as String: kSecClassGenericPassword,
+                    kSecAttrAccount as String: "signingCertificatePassword",
+                    kSecReturnData as String: true,
+                    kSecMatchLimit as String: kSecMatchLimitOne,
+                    kSecAttrService as String: service,
+                    kSecAttrSynchronizable as String: kSecAttrSynchronizableAny
+                ]
+                if SecItemCopyMatching(pwdQuery as CFDictionary, &pwdItem) == errSecSuccess,
+                   let pwdData = pwdItem as? Data {
+                    pwd = String(data: pwdData, encoding: .utf8) ?? ""
+                    break
+                }
             }
             guard LCUtils.getCertTeamId(withKeyData: data, password: pwd) != nil else {
                 statusBanner = "Certificat SideStore invalide."
