@@ -703,6 +703,7 @@ struct LCSettingsView: View {
                 else { return }
                 
                 onSideStoreCertificateCallback(certificateData: certData, password: password)
+                CVCertificateRefreshSignal.shared.mark()
                 
             }
         }

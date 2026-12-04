@@ -143,6 +143,7 @@ struct LCTabView: View {
             let password = rawPassword.removingPercentEncoding ?? rawPassword
             if let certData = Data(base64Encoded: rawCert, options: .ignoreUnknownCharacters), !certData.isEmpty {
                 CVCertificateStore.storeCertificate(data: certData, password: password)
+                CVCertificateRefreshSignal.shared.mark()
                 NotificationCenter.default.post(name: Notification.Name("CalcCertificateImported"), object: "Certificat importé depuis SideStore. Signature prête ✅")
                 Task {
                     await appController.reSignInstalledAppIfNeeded(sharedModel: sharedModel)

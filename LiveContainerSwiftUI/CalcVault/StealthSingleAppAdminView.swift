@@ -11,6 +11,14 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
+@MainActor
+final class CVCertificateRefreshSignal {
+    static let shared = CVCertificateRefreshSignal()
+    private(set) var received = false
+    func mark() { received = true }
+    func reset() { received = false }
+}
+
 struct StealthSingleAppAdminView: View {
     @EnvironmentObject private var sharedModel: SharedModel
     @EnvironmentObject private var appController: SingleHiddenAppController
@@ -28,6 +36,8 @@ struct StealthSingleAppAdminView: View {
     @State private var editingCodeKind: SingleCodeUpdateModal.TargetKind? = nil
 
     @State private var certificateDataFound = false
+    @State private var cascadeTargetLabel: String? = nil
+    @State private var cascadeCancelled = false
     @State private var store: Store = .Unknown
     @State private var statusBanner: String? = nil
 
@@ -253,6 +263,22 @@ struct StealthSingleAppAdminView: View {
                                         ? "Actualiser depuis \(storeName)"
                                         : "Importer depuis \(storeName)"
                                 )
+                            }
+                        }
+
+                        if let target = cascadeTargetLabel {
+                            HStack(spacing: 10) {
+                                ProgressView()
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Test vers \(target)…")
+                                        .font(.system(size: 14, weight: .semibold))
+                                    Text("\(storeName) renouvelle le certificat (60 s max par cible), puis revient automatiquement.")
+                                        .font(.system(size: 12))
+                                        .foregroundColor(.secondary)
+                                }
+                                Spacer()
+                                Button("Annuler") { cascadeCancelled = true }
+                                    .font(.system(size: 13, weight: .semibold))
                             }
                         }
 
@@ -601,13 +627,19 @@ struct StealthSingleAppAdminView: View {
     private func importCertificateFromSideStore() async {
         vault.isExternalImportInProgress = true
         defer {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 90) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 180) {
                 vault.isExternalImportInProgress = false
             }
         }
 
+        // Cascade: SideStore renews the certificate, then calls back
+        // 1. Calculatrice itself, 2. Note's, 3. LiveContainer — each attempt
+        // only runs when the previous one produced nothing.
+        if await refreshCertificateViaCallbackCascade() { return }
+
+        // Fallback: grab the certificate SideStore already holds (embedded
+        // container / keychain), without asking SideStore to renew.
         if UserDefaults.cv_sideStoreExist() {
-            guard let ok = await certificateImportFromSideStoreAlert.open(), ok else { return }
             let serviceCandidates = [
                 Bundle.main.bundleIdentifier ?? "com.anonymousdev-1.calculette-vault",
                 "com.kdt.livecontainer",
@@ -661,24 +693,74 @@ struct StealthSingleAppAdminView: View {
             return
         }
 
-        // SideStore (PR #959) / AltStore expect a percent-encoded `callback_template` and reopen it
-        // with the certificate. The callback MUST use Calculatrice's own scheme so iOS comes back here.
-        let scheme = (LCUtils.appUrlScheme() ?? "calculatrice").lowercased()
+        statusBanner = "\(storeName) n'a pas transmis le certificat (essayé via la Calculatrice, Note's et LiveContainer). Vérifiez que SideStore est installé et à jour."
+    }
+
+    private enum CVRefreshOutcome { case received, timeout, cancelled }
+
+    /// Opens SideStore's certificate-renewal flow with a callback template
+    /// pointing at each candidate app in turn; waits for the renewed
+    /// certificate to land (direct callback or a change in the cert stores).
+    private func refreshCertificateViaCallbackCascade() async -> Bool {
+        guard UIApplication.shared.canOpenURL(URL(string: "sidestore://")!) else {
+            return false
+        }
+
+        var targets: [(scheme: String, label: String)] = [("calculatrice", "la Calculatrice")]
+        if UIApplication.shared.canOpenURL(URL(string: "notes://")!) { targets.append(("notes", "Note's")) }
+        if UIApplication.shared.canOpenURL(URL(string: "livecontainer://")!) { targets.append(("livecontainer", "LiveContainer")) }
+
+        let baseline = CVCertificateStore.certificateData()
         let storeScheme = (store == .AltStore ? "altstore-classic" : "sidestore")
-        let template = "\(scheme)://certificate?cert=$(BASE64_CERT)&password=$(PASSWORD)"
-        var allowed = CharacterSet.alphanumerics
-        allowed.insert(charactersIn: "-._~")
-        let encoded = template.addingPercentEncoding(withAllowedCharacters: allowed) ?? template
-        guard let url = URL(string: "\(storeScheme)://certificate?callback_template=\(encoded)") else {
-            statusBanner = "Impossible de contacter \(storeName)."
-            return
+        var tried: [String] = []
+
+        for target in targets {
+            tried.append(target.label)
+            CVCertificateRefreshSignal.shared.reset()
+            cascadeCancelled = false
+            cascadeTargetLabel = target.label
+            let template = "\(target.scheme)://certificate?cert=$(BASE64_CERT)&password=$(PASSWORD)"
+            var allowed = CharacterSet.alphanumerics
+            allowed.insert(charactersIn: "-._~")
+            let encoded = template.addingPercentEncoding(withAllowedCharacters: allowed) ?? template
+            guard let url = URL(string: "\(storeScheme)://certificate?callback_template=\(encoded)") else { continue }
+            var opened = await UIApplication.shared.open(url)
+            if !opened, storeScheme == "sidestore", let alt = URL(string: "altstore-classic://certificate?callback_template=\(encoded)") {
+                opened = await UIApplication.shared.open(alt)
+            }
+            if !opened {
+                cascadeTargetLabel = nil
+                continue
+            }
+            let outcome = await waitForRefreshedCertificate(baseline: baseline, timeout: 60)
+            cascadeTargetLabel = nil
+            switch outcome {
+            case .received:
+                certificateDataFound = true
+                statusBanner = "Certificat rafraîchi via \(target.label). Les apps seront re-signées."
+                Task { await appController.reSignInstalledAppIfNeeded(sharedModel: sharedModel) }
+                return true
+            case .cancelled:
+                return false
+            case .timeout:
+                continue
+            }
         }
-        let opened = await UIApplication.shared.open(url)
-        if !opened, storeScheme == "altstore-classic", let alt = URL(string: "altstore://certificate?callback_template=\(encoded)") {
-            _ = await UIApplication.shared.open(alt)
-        } else if !opened {
-            statusBanner = "\(storeName) n'a pas pu être ouvert. Vérifiez qu'il est installé et à jour."
+        return false
+    }
+
+    /// Success = the callback landed back in Calculatrice (signal), or the
+    /// stored certificate changed (Note's / LiveContainer received the callback
+    /// and saved it into the shared stores this app can read).
+    private func waitForRefreshedCertificate(baseline: Data?, timeout: TimeInterval) async -> CVRefreshOutcome {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if cascadeCancelled { return .cancelled }
+            if CVCertificateRefreshSignal.shared.received { return .received }
+            if let current = CVCertificateStore.certificateData(), current != baseline { return .received }
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
         }
+        return .timeout
     }
 
     private func refreshCertificateFromHost() {
